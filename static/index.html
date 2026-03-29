@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AKATSUKI - Options Scalping Terminal</title>
+<meta name="description" content="AKATSUKI - Professional Options Scalping Terminal for Kotak Securities">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#3b82f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AKATSUKI">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06080d;--bg2:#0b0f18;--sf:#0f1623;--sf2:#141e2e;--sf3:#1a2539;
+  --bd:#1e2d45;--bd2:#263650;--tx:#dde5f0;--tx2:#8899b3;--tx3:#7088aa;
+  --gn:#10b981;--gn2:#059669;--gn-a:rgba(16,185,129,.12);--gn-b:rgba(16,185,129,.06);
+  --rd:#ef4444;--rd2:#dc2626;--rd-a:rgba(239,68,68,.12);--rd-b:rgba(239,68,68,.06);
+  --bl:#3b82f6;--bl2:#2563eb;--bl-a:rgba(59,130,246,.12);
+  --yw:#f59e0b;--yw-a:rgba(245,158,11,.12);
+  --vl:#8b5cf6;
+  --radius:8px;--radius-lg:12px;--radius-sm:5px;
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+input,select,button,textarea{font-family:inherit}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 8px rgba(59,130,246,.2)}50%{box-shadow:0 0 16px rgba(59,130,246,.45)}}
+.anim-fade-up{animation:fadeUp .3s ease-out}
+.anim-toast{animation:toastIn .22s ease-out}
+.anim-pulse{animation:pulse 2s infinite}
+.anim-spin{animation:spin .9s linear infinite}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--tx3)}
+
+/* ── Auth screens ── */
+.auth-bg{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);
+}
+.auth-card{
+  width:100%;max-width:420px;margin:0 16px;
+  background:var(--sf);border:1px solid var(--bd2);border-radius:var(--radius-lg);
+  box-shadow:0 0 0 1px rgba(255,255,255,.03),0 8px 32px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);
+  padding:32px 36px;text-align:center;
+  border-top:1px solid var(--bd2);
+}
+.auth-logo-icon{font-size:40px;margin-bottom:10px;display:block}
+.auth-brand{font-family:'JetBrains Mono',monospace;color:var(--bl);font-size:15px;font-weight:700;letter-spacing:2px;display:block;margin-bottom:6px}
+.auth-title{font-size:19px;font-weight:700;color:var(--tx);margin-bottom:4px}
+.auth-sub{font-size:12px;color:var(--tx3);margin-bottom:24px;line-height:1.5}
+.auth-input{
+  width:100%;padding:11px 14px;border-radius:var(--radius);font-size:14px;outline:none;
+  background:var(--bg2);border:1px solid var(--bd);color:var(--tx);
+  transition:border-color .15s;margin-bottom:10px;display:block;
+}
+.auth-input:focus{border-color:var(--bl)}
+.auth-input.mono{font-family:'JetBrains Mono',monospace}
+.auth-btn-primary{
+  width:100%;padding:13px;border-radius:var(--radius);font-size:14px;font-weight:600;
+  color:#fff;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--bl),var(--bl2));
+  box-shadow:0 2px 8px rgba(37,99,235,.3);transition:opacity .12s;
+}
+.auth-btn-primary:hover{opacity:.88}
+.auth-btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.auth-btn-primary.green{background:linear-gradient(135deg,var(--gn),var(--gn2));box-shadow:0 2px 8px rgba(5,150,105,.3)}
+.auth-btn-link{
+  margin-top:12px;font-size:12px;font-weight:500;color:var(--bl);
+  background:none;border:none;cursor:pointer;display:block;width:100%;
+}
+.auth-btn-link:hover{color:var(--tx)}
+.auth-field-label{
+  display:block;font-size:10px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:5px;color:var(--tx3);text-align:left;
+}
+.auth-field{margin-bottom:10px;text-align:left}
+
+/* ── Header ── */
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;height:44px;position:sticky;top:0;z-index:50;flex-shrink:0;
+  background:var(--sf);border-bottom:1px solid var(--bd);
+  box-shadow:0 1px 0 rgba(255,255,255,.03);
+}
+.hdr-brand{display:flex;align-items:center;gap:8px}
+.hdr-brand-icon{font-size:18px}
+.hdr-brand-name{font-family:'JetBrains Mono',monospace;color:var(--bl);font-size:14px;font-weight:700;letter-spacing:1px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.hdr-clock{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3)}
+.hdr-user{font-size:11px;font-weight:500;color:var(--tx2)}
+.status-pill{
+  display:flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;
+  font-size:10px;font-weight:600;letter-spacing:.03em;
+}
+.status-pill.live{background:var(--gn-a);color:var(--gn)}
+.status-pill.offline{background:var(--rd-a);color:var(--rd)}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.btn-logout{
+  display:flex;align-items:center;gap:4px;padding:4px 12px;border-radius:var(--radius-sm);
+  font-size:11px;font-weight:600;background:var(--rd-a);color:var(--rd);
+  border:1px solid rgba(239,68,68,.15);cursor:pointer;transition:background .12s;
+}
+.btn-logout:hover{background:rgba(239,68,68,.2)}
+
+/* ── Funds bar ── */
+.funds-bar{
+  display:flex;align-items:center;gap:0;padding:0 4px;height:28px;
+  flex-shrink:0;overflow-x:auto;background:var(--bg2);border-bottom:1px solid var(--bd);
+}
+.fund-item{display:flex;align-items:center;gap:5px;padding:0 14px;height:100%;flex-shrink:0}
+.fund-item+.fund-item{border-left:1px solid var(--bd)}
+.fund-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)}
+.fund-val{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--tx)}
+.fund-val.green{color:var(--gn)}
+
+/* ── Controls bar ── */
+.ctrl-bar{
+  display:flex;align-items:center;gap:6px;padding:5px 10px;
+  flex-shrink:0;flex-wrap:wrap;background:var(--sf);border-bottom:1px solid var(--bd);
+}
+@media(max-width:767px){
+  .ctrl-bar{justify-content:center;flex-direction:column;align-items:center;gap:3px;padding:5px 10px}
+  .ctrl-spacer{display:none}
+  .spot-wrap{width:100%;justify-content:center;gap:14px;padding:2px 0}
+  .ctrl-row{display:flex;width:100%;justify-content:center;gap:6px;align-items:center}
+  .ctrl-mob-pnl-val{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700}
+  .ctrl-mob-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--tx3);margin-right:2px}
+}
+@media(min-width:768px){
+  .ctrl-row{display:contents}
+}
+.ctrl-group{display:flex;align-items:center;gap:5px}
+.ctrl-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--tx3)}
+.ctrl-select{
+  background:var(--bg2);border:1px solid var(--bd);color:var(--tx);
+  padding:4px 8px;border-radius:var(--radius-sm);font-size:11px;outline:none;
+  font-family:'JetBrains Mono',monospace;cursor:pointer;
+  transition:border-color .12s;
+}
+.ctrl-select:focus{border-color:var(--bl)}
+.ctrl-btn{
+  display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:var(--radius-sm);
+  font-size:11px;font-weight:500;cursor:pointer;transition:all .12s;
+  background:var(--sf2);color:var(--tx2);border:1px solid var(--bd);
+}
+.ctrl-btn.active-blue{background:var(--bl-a);color:var(--bl);border-color:rgba(59,130,246,.3)}
+.ctrl-btn.active-green{background:var(--gn-a);color:var(--gn);border-color:rgba(16,185,129,.3)}
+.ctrl-btn.active-yellow{background:var(--yw-a);color:var(--yw);border-color:rgba(245,158,11,.3)}
+.ctrl-spacer{flex:1}
+.spot-wrap{display:flex;align-items:baseline;gap:6px}
+.spot-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)}
+.spot-val{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:700;color:var(--yw)}
+
+/* ── Action bar (desktop) ── */
+.action-bar{
+  display:none;align-items:center;padding:0 20px;flex-shrink:0;
+  background:var(--sf);border-bottom:2px solid var(--bd);min-height:72px;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.02);
+}
+.ab-side{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ab-side-left{padding-right:20px;margin-right:16px;border-right:1px solid var(--bd)}
+.ab-side-right{padding-left:20px;margin-left:16px;border-left:1px solid var(--bd)}
+.ab-type-badge{
+  font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:3px 10px;border-radius:var(--radius-sm);display:block;text-align:center;margin-bottom:6px;
+}
+.ab-type-badge.ce{background:var(--gn-b);color:var(--gn);border:1px solid rgba(16,185,129,.2)}
+.ab-type-badge.pe{background:var(--rd-b);color:var(--rd);border:1px solid rgba(239,68,68,.2)}
+.ab-kbd-hint{font-size:9px;text-align:center;color:var(--tx3);line-height:1.8}
+.ab-kbd{
+  display:inline-block;padding:1px 5px;border-radius:3px;font-size:9px;
+  font-family:'JetBrains Mono',monospace;background:var(--sf3);
+  border:1px solid var(--bd2);color:var(--tx2);
+}
+.ab-btns{display:flex;flex-direction:column;gap:6px}
+.ab-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.ab-strike-display{
+  font-family:'JetBrains Mono',monospace;font-size:13px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+}
+.ab-strike-num{font-size:20px;font-weight:700;color:var(--yw)}
+.ab-sym-badge{
+  font-size:10px;padding:2px 8px;border-radius:4px;
+  color:var(--tx3);background:var(--sf2);border:1px solid var(--bd);
+  font-family:'JetBrains Mono',monospace;
+}
+.ab-strike-empty{font-size:12px;font-style:italic;color:var(--tx3)}
+.ab-controls{display:flex;align-items:center;gap:14px;justify-content:center}
+.lots-group{display:flex;align-items:center;gap:6px}
+.lots-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)}
+.lots-btn{
+  width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  border-radius:var(--radius-sm);font-weight:700;font-size:14px;
+  background:var(--sf2);border:1px solid var(--bd);color:var(--tx);cursor:pointer;
+  transition:background .12s;
+}
+.lots-btn:hover{background:var(--sf3)}
+.lots-input{
+  width:52px;padding:3px 6px;border-radius:var(--radius-sm);text-align:center;
+  font-size:15px;font-weight:700;outline:none;font-family:'JetBrains Mono',monospace;
+  background:var(--bg);border:1px solid var(--bd);color:var(--tx);
+}
+.lots-input:focus{border-color:var(--bl)}
+.pnl-badge{
+  display:flex;align-items:center;gap:7px;padding:5px 13px;
+  border-radius:var(--radius);border:1px solid var(--bd);
+}
+.pnl-badge-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3)}
+.pnl-badge-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+.safety-btn{
+  display:flex;align-items:center;gap:6px;padding:6px 14px;
+  border-radius:var(--radius);font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:700;letter-spacing:.04em;border:1px solid;cursor:pointer;transition:all .12s;
+}
+.safety-btn.locked{background:var(--rd-a);border-color:rgba(239,68,68,.3);color:var(--rd)}
+.safety-btn.live{background:var(--gn-a);border-color:rgba(16,185,129,.25);color:var(--gn)}
+
+/* Action buttons (trading) */
+.action-btn{
+  padding:8px 20px;border-radius:var(--radius-sm);font-family:'JetBrains Mono',monospace;
+  font-size:11px;font-weight:700;color:#fff;letter-spacing:.05em;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;min-width:114px;border:none;cursor:pointer;transition:opacity .1s,transform .08s;
+}
+.action-btn:not(:disabled):active{transform:scale(.96)}
+.action-btn.buy{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 1px 6px rgba(5,150,105,.3)}
+.action-btn.sell{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 1px 6px rgba(220,38,38,.3)}
+.action-btn:disabled{opacity:.22;cursor:not-allowed;box-shadow:none}
+
+/* ── Chain table ── */
+#chain-panel table{border-collapse:collapse;width:100%}
+.chain-thead th{
+  padding:7px 6px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  white-space:nowrap;position:sticky;top:0;z-index:10;
+  background:var(--sf);border-bottom:2px solid var(--bd);
+}
+.chain-thead th.ce-col{color:var(--gn)}
+.chain-thead th.strike-col{color:var(--yw);text-align:center}
+.chain-thead th.pe-col{color:var(--rd)}
+.chain-row{cursor:pointer;transition:background .08s}
+.chain-row td{padding:6px;font-size:10px}
+.chain-row td.ce-side{background:var(--gn-b);text-align:center;font-family:'JetBrains Mono',monospace;padding:4px 6px}
+.chain-row td.pe-side{background:var(--rd-b);text-align:center;font-family:'JetBrains Mono',monospace;padding:4px 6px}
+.chain-ltp{display:block;font-size:12px;font-weight:700;line-height:1.4}
+.ce-side .chain-ltp{color:var(--gn)}
+.pe-side .chain-ltp{color:var(--rd)}
+.chain-ltp-sym{display:block;font-size:8px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;margin:0 auto;line-height:1.2}
+.chain-row td.strike-cell{text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;color:var(--yw)}
+.chain-row td.lot-cell{text-align:center;color:var(--tx3)}
+.chain-row.atm{background:var(--bl-a)!important;box-shadow:inset 0 1px 0 rgba(59,130,246,.15),inset 0 -1px 0 rgba(59,130,246,.15)}
+.chain-row.selected{background:var(--yw-a)!important;box-shadow:inset 3px 0 0 var(--yw)}
+.chain-row:hover:not(.selected){filter:brightness(1.12)}
+.chain-row+.chain-row{border-top:1px solid rgba(30,45,69,.5)}
+.atm-badge{
+  display:inline-block;font-size:8px;padding:1px 6px;margin-left:5px;border-radius:3px;
+  font-weight:700;vertical-align:middle;letter-spacing:.05em;
+  background:var(--bl-a);color:var(--bl);
+}
+
+/* ── Position / Orders panel ── */
+.panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 12px;flex-shrink:0;background:var(--sf);border-bottom:1px solid var(--bd);
+}
+.panel-title{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--tx2)}
+.panel-cnt-badge{
+  font-size:9px;padding:1px 6px;border-radius:8px;font-weight:600;
+  background:var(--bl-a);color:var(--bl);
+}
+.panel-actions{display:flex;align-items:center;gap:6px}
+.btn-close-all{
+  padding:2px 10px;border-radius:4px;font-size:10px;font-weight:700;
+  background:var(--rd-a);color:var(--rd);border:1px solid rgba(239,68,68,.15);cursor:pointer;
+  transition:background .12s;
+}
+.btn-close-all:hover{background:rgba(239,68,68,.2)}
+.btn-icon{
+  padding:2px 8px;border-radius:4px;font-size:10px;border:1px solid var(--bd);
+  color:var(--tx3);background:none;cursor:pointer;transition:background .12s;
+}
+.btn-icon:hover{background:var(--sf2)}
+.pnl-summary-bar{
+  display:flex;align-items:center;gap:16px;padding:5px 12px;flex-shrink:0;
+  background:var(--bg2);border-bottom:1px solid var(--bd);
+}
+.pnl-summary-item{display:flex;align-items:center;gap:5px}
+.pnl-summary-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3);font-weight:600}
+.pnl-summary-val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px}
+.pnl-summary-val.sm{font-size:11px;font-weight:600}
+.section-label{
+  padding:4px 12px;font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;border-bottom:1px solid;
+}
+.section-label.open{color:var(--gn);background:rgba(16,185,129,.04);border-color:rgba(16,185,129,.1)}
+.section-label.closed{color:var(--tx3);background:rgba(100,116,139,.04);border-color:rgba(100,116,139,.1)}
+.pos-row{
+  display:grid;align-items:center;gap:8px;padding:7px 12px;font-size:11px;
+  border-bottom:1px solid rgba(30,45,69,.4);
+  grid-template-columns:3px 1fr auto auto auto;transition:background .08s;
+}
+.pos-row:hover{background:rgba(255,255,255,.02)}
+.pos-row-accent{width:3px;height:100%;border-radius:2px;min-height:28px}
+.pos-row-accent.long{background:var(--gn)}
+.pos-row-accent.short{background:var(--rd)}
+.pos-row-accent.closed{background:var(--tx3)}
+.pos-sym{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:10px;display:flex;align-items:center;gap:6px}
+.pos-dir-badge{font-size:8px;padding:1px 6px;border-radius:3px;font-weight:600}
+.pos-dir-badge.long{background:var(--gn-a);color:var(--gn)}
+.pos-dir-badge.short{background:var(--rd-a);color:var(--rd)}
+.pos-dir-badge.closed{background:rgba(100,116,139,.1);color:var(--tx3)}
+.pos-qty{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx2)}
+.pos-px{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx3)}
+.pos-pnl{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:11px}
+.ord-row{
+  display:grid;align-items:center;gap:8px;padding:6px 12px;font-size:11px;
+  border-bottom:1px solid rgba(30,45,69,.4);
+  grid-template-columns:18px 1fr auto auto auto auto;transition:background .08s;
+}
+.ord-row:hover{background:rgba(255,255,255,.02)}
+.ord-side-badge{
+  width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;flex-shrink:0;
+}
+.ord-side-badge.buy{background:var(--gn-a);color:var(--gn)}
+.ord-side-badge.sell{background:var(--rd-a);color:var(--rd)}
+.ord-sym{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord-px{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:10px;color:var(--yw)}
+.ord-qty{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx2)}
+.ord-status{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.ord-status.complete{background:var(--gn-a);color:var(--gn)}
+.ord-status.rejected{background:var(--rd-a);color:var(--rd)}
+.ord-status.open{background:var(--yw-a);color:var(--yw)}
+.ord-status.pending{background:var(--bl-a);color:var(--bl)}
+.btn-cancel-ord{
+  padding:2px 8px;border-radius:4px;font-size:9px;font-weight:600;
+  background:var(--rd-a);color:var(--rd);border:1px solid rgba(239,68,68,.15);cursor:pointer;
+}
+.ord-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx3)}
+
+/* ── Footer ── */
+.footer-desktop{
+  display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 16px;
+  padding:6px 16px;flex-shrink:0;background:var(--bg2);border-top:1px solid var(--bd);
+}
+.footer-sep{width:1px;height:12px;background:var(--bd)}
+.footer-txt{font-size:10px;color:var(--tx3)}
+.footer-txt strong{color:var(--tx2);font-weight:600}
+
+/* ── Mobile bar ── */
+.mobile-bar{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:40;
+  flex-direction:column;background:var(--sf);border-top:2px solid var(--bd);
+}
+.mb-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:5px 12px;border-bottom:1px solid var(--bd);
+}
+.mb-strike{font-family:'JetBrains Mono',monospace;font-size:13px;display:flex;align-items:center;gap:8px}
+.mb-pnl{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700}
+.mb-right{display:flex;align-items:center;gap:6px}
+.mb-lots-group{display:flex;align-items:center;gap:5px}
+.mb-lots-lbl{font-size:9px;font-weight:600;text-transform:uppercase;color:var(--tx3)}
+.mb-lots-btn{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:4px;font-weight:700;font-size:14px;
+  background:var(--sf2);border:1px solid var(--bd);color:var(--tx);cursor:pointer;
+}
+.mb-lots-input{
+  width:40px;padding:4px;border-radius:4px;text-align:center;font-size:14px;font-weight:700;
+  outline:none;font-family:'JetBrains Mono',monospace;
+  background:var(--bg);border:1px solid var(--bd);color:var(--tx);
+}
+.mb-btns{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
+}
+.mb-action-btn{
+  padding:16px;border-radius:var(--radius-lg);font-size:15px;font-weight:700;
+  color:#fff;letter-spacing:.04em;border:none;cursor:pointer;
+  font-family:'JetBrains Mono',monospace;transition:opacity .1s,transform .08s;
+}
+.mb-action-btn:not(:disabled):active{transform:scale(.96)}
+.mb-action-btn.buy{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 4px 14px rgba(5,150,105,.35)}
+.mb-action-btn.sell{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 14px rgba(220,38,38,.35)}
+.mb-action-btn:disabled{opacity:.22;cursor:not-allowed;box-shadow:none}
+
+/* ── Pending screen ── */
+.pending-box{
+  display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:10px;margin-bottom:22px;
+}
+.pending-box.waiting{background:var(--bl-a);border:1px solid rgba(59,130,246,.2)}
+.pending-box.approved{background:var(--gn-a);border:1px solid rgba(16,185,129,.2)}
+.pending-box.rejected{background:var(--rd-a);border:1px solid rgba(239,68,68,.2)}
+.pending-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── Toasts ── */
+#toast-container{position:fixed;bottom:72px;right:10px;z-index:999;display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;
+  font-size:10px;font-weight:500;max-width:210px;
+  backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.toast.success{background:rgba(16,185,129,.15);color:var(--gn);border:1px solid rgba(16,185,129,.2)}
+.toast.error{background:rgba(239,68,68,.15);color:var(--rd);border:1px solid rgba(239,68,68,.2)}
+.toast.info{background:rgba(59,130,246,.15);color:var(--bl);border:1px solid rgba(59,130,246,.2)}
+.toast-icon{font-size:11px;flex-shrink:0}
+.toast-msg{flex:1}
+
+/* ── Spinner ── */
+.spinner{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--bd2);border-top-color:var(--bl);animation:spin .9s linear infinite}
+
+/* ── Empty states ── */
+.empty-state{padding:28px;text-align:center;font-size:11px;color:var(--tx3)}
+
+/* ── Legal modal ── */
+.legal-overlay{
+  position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+}
+.legal-modal{
+  width:100%;max-width:720px;max-height:80vh;margin:24px;
+  background:var(--sf);border:1px solid var(--bd2);border-radius:var(--radius-lg);
+  box-shadow:0 8px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;
+}
+.legal-modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 24px;border-bottom:1px solid var(--bd);flex-shrink:0;
+}
+.legal-modal-title{font-size:15px;font-weight:700;color:var(--tx)}
+.legal-modal-close{
+  background:none;border:none;color:var(--tx3);cursor:pointer;font-size:18px;
+  padding:4px 8px;border-radius:var(--radius-sm);transition:color .12s;
+}
+.legal-modal-close:hover{color:var(--tx)}
+.legal-modal-body{
+  flex:1;overflow-y:auto;padding:24px;
+  font-size:13px;line-height:1.75;color:var(--tx2);
+}
+.legal-modal-body h2{font-size:13px;font-weight:700;color:var(--tx);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.legal-modal-body h2:first-child{margin-top:0}
+.legal-modal-body p{margin-bottom:10px}
+.legal-modal-body ul{margin:0 0 10px 18px}
+.legal-modal-body li{margin-bottom:4px}
+.legal-modal-body a{color:var(--bl);text-decoration:none}
+.legal-modal-body a:hover{text-decoration:underline}
+.legal-modal-footer{
+  padding:14px 24px;border-top:1px solid var(--bd);flex-shrink:0;
+  font-size:11px;color:var(--tx3);text-align:center;
+}
+.footer-links{display:flex;align-items:center;gap:16px}
+.footer-link{font-size:11px;color:var(--tx3);background:none;border:none;cursor:pointer;padding:0;transition:color .12s}
+.footer-link:hover{color:var(--bl)}
+
+/* ── Light mode ── */
+html.light{
+  --bg:#f0f2f5;--bg2:#e8eaed;--sf:#ffffff;--sf2:#f5f7fa;--sf3:#edf0f4;
+  --bd:#d1d8e3;--bd2:#c4cdd8;--tx:#1a2236;--tx2:#4a5568;--tx3:#718096;
+  --gn:#059669;--gn2:#047857;--gn-a:rgba(5,150,105,.12);--gn-b:rgba(5,150,105,.06);
+  --rd:#dc2626;--rd2:#b91c1c;--rd-a:rgba(220,38,38,.12);--rd-b:rgba(220,38,38,.06);
+  --bl:#2563eb;--bl2:#1d4ed8;--bl-a:rgba(37,99,235,.12);
+  --yw:#d97706;--yw-a:rgba(217,119,6,.12);--vl:#7c3aed;
+}
+/* ── Bottom nav ── */
+.mobile-bar{bottom:56px}
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;height:56px;
+  background:var(--sf);border-top:1px solid var(--bd);
+  grid-template-columns:repeat(4,1fr);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bn-tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;border:none;background:none;cursor:pointer;color:var(--tx3);
+  padding:4px 0;transition:color .12s;
+}
+.bn-tab.active{color:var(--vl)}
+.bn-tab:active{opacity:.7}
+.bn-icon{font-size:18px;line-height:1}
+.bn-tab svg{width:22px;height:22px;flex-shrink:0;overflow:visible}
+.bn-lbl{font-size:9px;font-weight:600;letter-spacing:.03em}
+/* ── Tab screen overlay ── */
+.tab-screen{
+  display:none;position:fixed;top:44px;left:0;right:0;bottom:56px;
+  z-index:45;background:var(--bg);flex-direction:column;overflow:hidden;
+}
+/* ── Positions tab ── */
+.pos-tab-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--sf);border-bottom:1px solid var(--bd);flex-shrink:0;
+}
+.pos-tab-title{font-size:14px;font-weight:700;color:var(--tx)}
+.pos-tab-pnl{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.pos-pnl-card{
+  margin:10px;border-radius:var(--radius-lg);padding:16px 18px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;flex-shrink:0;gap:4px;
+}
+.pos-pnl-card.pos{background:var(--gn-a);border:1px solid rgba(16,185,129,.2)}
+.pos-pnl-card.neg{background:var(--rd-a);border:1px solid rgba(239,68,68,.2)}
+.pos-pnl-card.neu{background:var(--sf);border:1px solid var(--bd)}
+.pos-pnl-amount{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700}
+.pos-pnl-sub{font-size:11px;color:var(--tx2);margin-top:3px}
+.pos-card-list{flex:1;overflow-y:auto;padding:0 8px 8px}
+.pos-card{
+  background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);
+  margin-bottom:8px;padding:12px;
+}
+.pos-card-sym{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  color:var(--tx);margin-bottom:6px;display:flex;align-items:center;gap:6px;
+}
+.pos-card-row{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.pos-card-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3);font-weight:600}
+.pos-card-val{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--tx2)}
+.pos-card-pnl{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+.pos-close-all-bar{padding:10px;flex-shrink:0;background:var(--bg);border-top:1px solid var(--bd)}
+.pos-close-all-btn{
+  width:100%;padding:14px;border-radius:var(--radius-lg);font-size:14px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.04em;
+  background:linear-gradient(135deg,var(--rd),var(--rd2));color:#fff;border:none;cursor:pointer;
+  box-shadow:0 4px 14px rgba(220,38,38,.3);transition:opacity .1s,transform .08s;
+}
+.pos-close-all-btn:active{transform:scale(.97)}
+/* ── Orders tab ── */
+.ord-tab-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--sf);border-bottom:1px solid var(--bd);flex-shrink:0;
+}
+.ord-tab-title{font-size:14px;font-weight:700;color:var(--tx)}
+.ord-filter-bar{display:flex;background:var(--sf);border-bottom:1px solid var(--bd);flex-shrink:0}
+.ord-filter-btn{
+  flex:1;padding:8px 0;font-size:11px;font-weight:600;background:none;border:none;
+  cursor:pointer;color:var(--tx3);border-bottom:2px solid transparent;transition:all .12s;
+}
+.ord-filter-btn.active{color:var(--vl);border-bottom-color:var(--vl)}
+.ord-card-list{flex:1;overflow-y:auto;padding:8px}
+.ord-card{
+  background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius);
+  margin-bottom:8px;padding:11px 12px;display:flex;align-items:center;gap:10px;
+}
+.ord-card-side{
+  width:32px;height:32px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;
+}
+.ord-card-side.buy{background:var(--gn-a);color:var(--gn)}
+.ord-card-side.sell{background:var(--rd-a);color:var(--rd)}
+.ord-card-body{flex:1;min-width:0}
+.ord-card-sym{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+  color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ord-card-meta{font-size:9px;color:var(--tx3);margin-top:2px}
+.ord-card-right{text-align:right;flex-shrink:0}
+.ord-card-px{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--yw)}
+.ord-card-status{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:600;text-transform:uppercase;margin-top:3px;display:inline-block}
+/* ── User tab ── */
+.usr-screen{flex:1;overflow-y:auto;padding:12px}
+.usr-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--radius-lg);padding:16px;margin-bottom:10px}
+.usr-card-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3);margin-bottom:10px}
+.usr-name{font-size:15px;font-weight:700;color:var(--tx);margin-bottom:4px}
+.usr-email{font-size:11px;color:var(--tx3)}
+.usr-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;margin-top:6px}
+.usr-badge.connected{background:var(--gn-a);color:var(--gn)}
+.usr-funds-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.usr-fund-item{display:flex;flex-direction:column;gap:2px}
+.usr-fund-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3);font-weight:600}
+.usr-fund-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--tx)}
+.usr-fund-val.green{color:var(--gn)}
+.usr-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.usr-row+.usr-row{border-top:1px solid var(--bd)}
+.usr-row-lbl{font-size:13px;color:var(--tx2)}
+.usr-row-val{font-size:12px;font-weight:600;color:var(--tx);font-family:'JetBrains Mono',monospace}
+.usr-logout-btn{
+  width:100%;padding:14px;border-radius:var(--radius-lg);font-size:14px;font-weight:700;
+  background:var(--rd-a);color:var(--rd);border:1px solid rgba(239,68,68,.15);
+  cursor:pointer;transition:background .12s;letter-spacing:.03em;
+}
+.usr-logout-btn:hover{background:rgba(239,68,38,.2)}
+.theme-toggle{
+  display:flex;align-items:center;width:44px;height:26px;border-radius:13px;
+  background:var(--bd2);cursor:pointer;padding:3px;transition:background .2s;flex-shrink:0;
+}
+.theme-toggle.on{background:var(--vl)}
+.theme-toggle-knob{
+  width:20px;height:20px;border-radius:50%;background:#fff;
+  transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.theme-toggle.on .theme-toggle-knob{transform:translateX(18px)}
+</style>
+<script>try{if(localStorage.getItem('ak-theme')==='light')document.documentElement.classList.add('light')}catch{}</script>
+</head>
+<body>
+<div id="app"></div>
+<script src="/static/hslib.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const h = (tag, cls, attrs, ...children) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (attrs) Object.entries(attrs).forEach(([k,v]) => {
+    if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === 'disabled') { if (v) el.disabled = true; }
+    else el.setAttribute(k, v);
+  });
+  children.flat().forEach(c => {
+    if (c == null) return;
+    el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  });
+  return el;
+};
+const html = (s) => { const t = document.createElement('template'); t.innerHTML = s.trim(); return t.content.firstChild; };
+
+let state = {
+  authStep: 'login', authEmail: '', authPassword: '', authLoading: false, isRegister: false, traderId: '', pendingEmail: '',
+  credAccessToken: '', credMobile: '', credMpin: '', credUcc: '', credSaving: false,
+  greeting: '', totp: '', loggingIn: false,
+  currentIndex: 'NIFTY', expiries: [], selectedExpiry: '', numStrikes: 5, spotPrice: 0,
+  chain: [], chainLoading: false, showChain: false, showPositions: false, showOrders: false,
+  selectedStrike: null, selectedIdx: -1, lots: 1,
+  positions: [], orders: [], funds: {available:'--',used:'--',collateral:'--'},
+  liveLtps: {}, hsmLtpTime: {}, lastHsmTick: 0, wsConnected: false, toasts: [], clock: '',
+  brokerageSaved: 0,
+  safetyLock: false,
+  activeTab: 'scalper',
+  orderFilter: 'all',
+  darkMode: (()=>{try{return localStorage.getItem('ak-theme')!=='light'}catch{return true}})(),
+  userProfile: null,
+};
+
+let toastId = 0, _spotSeq = 0, _posSeq = 0;
+let appWs = null, pingIv = null, reconnectTimeout = null, spotIv = null, posIv = null, limitsIv = null, ltpIv = null, clockIv = null, approvalIv = null, approvalRedirectTimeout = null;
+let hsmWs = null, hsmHbIv = null, hsmConnected = false, hsmReconnectTimeout = null;
+let frontendTokMap = {};
+let chainTokSet = new Set();
+let precomputed = {};
+
+function addToast(msg, type='info') {
+  const id = ++toastId;
+  state.toasts = [...state.toasts.slice(-4), {id, msg, type}];
+  renderToasts();
+  setTimeout(() => { state.toasts = state.toasts.filter(t => t.id !== id); renderToasts(); }, 4000);
+}
+
+function fmtPrice(p) { return p.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtStrike(s) { return s.toLocaleString('en-IN'); }
+
+function getNetQty(p) {
+  if (p.netQty !== undefined) return parseInt(p.netQty);
+  const bq = parseInt(p.flBuyQty ?? p.cfBuyQty ?? p.buyQty ?? 0);
+  const sq = parseInt(p.flSellQty ?? p.cfSellQty ?? p.sellQty ?? 0);
+  return bq - sq;
+}
+function getPnl(p) {
+  const ba = parseFloat(p.buyAmt ?? p.cfBuyAmt ?? 0);
+  const sa = parseFloat(p.sellAmt ?? p.cfSellAmt ?? 0);
+  const nq = getNetQty(p);
+  if (nq !== 0) {
+    const sym = p.trdSym || '';
+    const ltp = state.liveLtps[sym] || (p._ltp ? parseFloat(p._ltp) : 0);
+    if (ltp > 0) {
+      if (nq > 0) return (ltp * nq) - ba + sa;
+      else return sa - (ltp * Math.abs(nq)) - ba;
+    }
+  }
+  if (p._pnl !== undefined) return parseFloat(p._pnl);
+  return sa - ba;
+}
+
+async function api(url, opts={}) {
+  const r = await fetch(url, {credentials:'include', ...opts});
+  return r.json();
+}
+async function apiPost(url, body) {
+  return api(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+}
+
+// ─── Auth ───
+async function doAuthLogin() {
+  if (!state.authEmail || !state.authPassword) { addToast('Email and password required','error'); return; }
+  if (state.isRegister && state.authPassword.length < 6) { addToast('Password must be at least 6 characters','error'); return; }
+  state.authLoading = true;
+  const btnL = $('#btn-login');
+  if (btnL) { btnL.disabled = true; btnL.textContent = '...'; }
+  try {
+    const url = state.isRegister ? '/api/auth/register' : '/api/auth/login';
+    const r = await apiPost(url, {email:state.authEmail, password:state.authPassword});
+    if (r.status === 'success') {
+      state.traderId = r.traderId || '';
+      addToast(state.isRegister ? 'Account created!' : 'Logged in!', 'success');
+      state.authStep = r.hasCredentials ? 'totp' : 'credentials';
+      state.authLoading = false; render();
+    } else if (r.status === 'pending') {
+      state.pendingEmail = state.authEmail;
+      state.authStep = 'pending';
+      state.authLoading = false; render();
+    } else {
+      addToast(r.message || r.detail || 'Failed', 'error');
+      state.authLoading = false;
+      if (btnL) { btnL.disabled = false; btnL.textContent = state.isRegister ? 'Create Account' : 'Sign In'; }
+    }
+  } catch {
+    addToast('Connection error','error');
+    state.authLoading = false;
+    if (btnL) { btnL.disabled = false; btnL.textContent = state.isRegister ? 'Create Account' : 'Sign In'; }
+  }
+}
+
+async function doSaveCredentials() {
+  if (!state.credAccessToken || !state.credMobile || !state.credMpin || !state.credUcc) { addToast('All fields are required','error'); return; }
+  state.credSaving = true;
+  const btnC = $('#btn-save-cred');
+  if (btnC) { btnC.disabled = true; btnC.textContent = 'Saving...'; }
+  try {
+    const r = await apiPost('/api/auth/credentials', {accessToken:state.credAccessToken, mobileNumber:state.credMobile, mpin:state.credMpin, ucc:state.credUcc});
+    if (r.status === 'success') {
+      addToast('Credentials saved!','success');
+      state.authStep = 'totp';
+      state.credSaving = false; render();
+    } else {
+      addToast(r.message || r.detail || 'Failed','error');
+      state.credSaving = false;
+      if (btnC) { btnC.disabled = false; btnC.textContent = 'Save & Continue'; }
+    }
+  } catch {
+    addToast('Connection error','error');
+    state.credSaving = false;
+    if (btnC) { btnC.disabled = false; btnC.textContent = 'Save & Continue'; }
+  }
+}
+
+async function doTotpLogin() {
+  if (state.totp.length !== 6) { addToast('Enter 6-digit TOTP','error'); return; }
+  state.loggingIn = true;
+  const btnT = $('#btn-connect');
+  if (btnT) { btnT.disabled = true; btnT.textContent = 'Connecting...'; }
+  try {
+    const r = await apiPost('/api/kotak/connect', {totp:state.totp});
+    if (r.status === 'success') {
+      addToast(`Welcome, ${r.greeting || 'Trader'}`, 'success');
+      state.greeting = r.greeting || '';
+      state.brokerageSaved = r.brokerageSaved || 0;
+      state.authStep = 'terminal';
+      state.loggingIn = false;
+      startTerminal();
+      return;
+    }
+    addToast(r.message || r.detail || 'Login failed','error');
+  } catch { addToast('Connection error','error'); }
+  state.loggingIn = false;
+  const btn = $('#btn-connect');
+  if (btn) { btn.disabled = false; btn.textContent = 'Connect & Trade'; }
+}
+
+async function doLogout() {
+  if (!confirm('Logout and end trading session?')) return;
+  try { await apiPost('/api/auth/logout', {}); } catch {}
+  stopTerminal();
+  stopApprovalPolling();
+  state.authStep = 'login'; state.isRegister = false; state.greeting = ''; state.totp = '';
+  state.chain = []; state.positions = []; state.orders = []; state.spotPrice = 0;
+  state.selectedStrike = null; state.traderId = ''; state.liveLtps = {}; state.hsmLtpTime = {}; state.lastHsmTick = 0; state.brokerageSaved = 0;
+  try { localStorage.removeItem('akatsuki_strikes'); } catch {}
+  state.showPositions = false; state.showOrders = false; state.showChain = false; state.safetyLock = false;
+  addToast('Logged out','info');
+  render();
+}
+
+// ─── Terminal lifecycle ───
+function startTerminal() {
+  connectWs();
+  connectHsmDirect();
+  loadLimits(); loadPositions(); loadOrders(); loadExpiries(); refreshSpot();
+  limitsIv = setInterval(loadLimits, 30000);
+  posIv = setInterval(loadPositions, 2000);
+  spotIv = setInterval(refreshSpot, 5000);
+  startLtpPolling();
+  if (clockIv) clearInterval(clockIv);
+  tickClock();
+  clockIv = setInterval(tickClock, 1000);
+  render();
+}
+function stopTerminal() {
+  if (appWs) { appWs.onclose = null; appWs.close(); appWs = null; }
+  disconnectHsm();
+  frontendTokMap = {};
+  chainTokSet = new Set();
+  if (pingIv) clearInterval(pingIv);
+  if (reconnectTimeout) clearTimeout(reconnectTimeout);
+  if (spotIv) clearInterval(spotIv);
+  if (posIv) clearInterval(posIv);
+  if (limitsIv) clearInterval(limitsIv);
+  if (ltpIv) clearTimeout(ltpIv);
+  if (clockIv) clearInterval(clockIv);
+  pingIv = reconnectTimeout = spotIv = posIv = limitsIv = ltpIv = clockIv = null;
+}
+
+function connectWs() {
+  if (pingIv) { clearInterval(pingIv); pingIv = null; }
+  if (reconnectTimeout) { clearTimeout(reconnectTimeout); reconnectTimeout = null; }
+  if (appWs) { appWs.onclose = null; appWs.close(); }
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  appWs = new WebSocket(`${proto}://${location.host}/ws`);
+  appWs.onopen = () => {
+    state.wsConnected = true; renderHeader();
+    pingIv = setInterval(() => { if (appWs && appWs.readyState === 1) appWs.send('ping'); }, 25000);
+  };
+  appWs.onclose = () => {
+    state.wsConnected = false; renderHeader();
+    if (pingIv) { clearInterval(pingIv); pingIv = null; }
+    reconnectTimeout = setTimeout(connectWs, 3000);
+  };
+  appWs.onmessage = (e) => {
+    try {
+      const m = JSON.parse(e.data);
+      if (m.type === 'order_result') {
+        const d = m.data, ms = m.elapsed >= 0 ? ` (${m.elapsed}ms)` : '';
+        if (d.stat === 'Ok' || d.nOrdNo) addToast(`${m.action||'Order'} #${d.nOrdNo||''}${ms}`, 'success');
+        else addToast(`${m.action||'Order'} failed: ${d.emsg||d.errMsg||''}${ms}`, 'error');
+        loadOrders(); loadPositions();
+      } else if (m.type === 'order_update' || m.type === 'order_cancelled') {
+        const d = m.data;
+        const ordSt = (d.ordSt||'').toLowerCase();
+        const terminal = ['complete','rejected','cancelled'].includes(ordSt);
+        if (ordSt) {
+          // HSI lifecycle event — only toast on terminal states to avoid
+          // flooding the user with intermediate steps (open pending, validation, etc.)
+          if (terminal) {
+            const col = ordSt === 'complete' ? 'success' : 'error';
+            addToast(`Order #${d.nOrdNo||''} → ${d.ordSt}`, col);
+          }
+        } else if (d.stat === 'Ok' || d.nOrdNo) {
+          addToast(`${m.action||'Order'} #${d.nOrdNo||''}`, 'success');
+        } else {
+          addToast(d.emsg||d.errMsg||'Order failed', 'error');
+        }
+        // Only do REST fetches for terminal states to avoid hammering the API
+        // on every intermediate lifecycle step (open pending, validation, etc.)
+        if (!ordSt || terminal) { loadOrders(); loadPositions(); }
+      } else if (m.type === 'pos_update') {
+        // HSI position fill update — patch the matching position in-place so
+        // P&L recalculates immediately without waiting for the REST poller.
+        const d = m.data;
+        // FIX: multi-tier matching so the right position is always patched.
+        // Tier 1 — instrument token (never ambiguous, even if sym names collide).
+        // Tier 2 — frontendTokMap tok→tradingSym lookup.
+        // Tier 3 — full trading symbol (e.g. NIFTY23APR25C23000).
+        // Tier 4 — short sym + exSeg + prod combo (prevents wrong "NIFTY" index match).
+        const pos = state.positions.find(p => {
+          const dt = String(d.tok||''), pt = String(p.tok||'');
+          if (dt && pt && dt === pt) return true;
+          if (d.tok && frontendTokMap[d.tok] &&
+              frontendTokMap[d.tok].sym === (p.trdSym||p.sym)) return true;
+          if (d.sym && p.trdSym && p.trdSym === d.sym) return true;
+          if (d.sym && p.sym && p.sym === d.sym &&
+              d.exSeg && d.exSeg === p.exSeg &&
+              d.prod && d.prod === p.prod) return true;
+          return false;
+        });
+        if (pos) {
+          if (d.buyAmt  !== undefined) pos.buyAmt   = d.buyAmt;
+          if (d.sellAmt !== undefined) pos.sellAmt  = d.sellAmt;
+          if (d.flBuyQty  !== undefined) pos.flBuyQty  = d.flBuyQty;
+          if (d.flSellQty !== undefined) pos.flSellQty = d.flSellQty;
+          renderPositions(); renderActionBar(); renderMobileBar(); patchBadges();
+          if (state.activeTab === 'positions') renderTabScreen();
+        }
+      } else if (m.type === 'brokerage_update') {
+        if (m.brokerageSaved !== undefined) { state.brokerageSaved = m.brokerageSaved; renderFunds(); }
+      } else if (m.type === 'instruments_ready') {
+        addToast(`${m.index} instruments loaded`, 'info');
+        if (state.authStep === 'terminal') { loadExpiries(); }
+      } else if (m.type === 'close_all') {
+        loadPositions(); loadOrders();
+      } else if (m.type === 'positions_push') {
+        const d = m.data;
+        if (d && (d.stat||'').toLowerCase() === 'ok' && Array.isArray(d.data)) {
+          state.positions = d.data.sort((a,b) => {
+            const s = (a.trdSym||'').localeCompare(b.trdSym||'');
+            if (s !== 0) return s;
+            return (a.prod||'').localeCompare(b.prod||'');
+          });
+          state.positions.forEach(p => {
+            if (p._ltp && p.trdSym) state.liveLtps[p.trdSym] = parseFloat(p._ltp);
+            if (p.tok && p.trdSym && p.exSeg) frontendTokMap[p.tok] = {sym: p.trdSym, seg: p.exSeg};
+          });
+          hsmSubscribePositions();
+          autoSelectStrike();
+          renderChain(); renderPositions(); renderActionBar(); renderMobileBar(); patchBadges();
+          if (state.activeTab === 'positions') renderTabScreen();
+        }
+      } else if (m.type === 'ltp_tick') {
+        if (m.sym && m.ltp !== undefined) {
+          const now = Date.now();
+          if (m.src === 'rest') {
+            // REST-polled LTP: only apply if HSM hasn't delivered a fresh tick
+            // for this symbol recently. Prevents stale REST values overwriting
+            // real-time HSM prices (the cause of the 1-step-behind P&L bug).
+            const lastHsm = state.hsmLtpTime[m.sym] || 0;
+            if (now - lastHsm < 1500) { /* HSM live — discard stale REST tick */ }
+            else { state.liveLtps[m.sym] = m.ltp; patchPnl(); }
+          } else {
+            // HSM tick — always authoritative, record timestamp.
+            state.hsmLtpTime[m.sym] = now;
+            state.lastHsmTick = now;
+            state.liveLtps[m.sym] = m.ltp;
+            patchPnl();
+          }
+        }
+      } else if (m.type === 'spot_tick') {
+        if (m.index && m.spot > 0 && m.index === state.currentIndex) {
+          state.spotPrice = parseFloat(m.spot);
+          renderSpotPrice();
+        }
+      }
+    } catch {}
+  };
+}
+
+// ─── Direct browser → HSM market-data WebSocket ───────────────────────────
+// HSM sends binary-encoded tick frames. hslib.js (HSWebSocket) parses them
+// and delivers JSON strings to onmessage — no backend hop needed.
+async function connectHsmDirect() {
+  try {
+    const r = await fetch('/api/hsm-creds', {credentials: 'include'});
+    if (!r.ok) return;
+    const creds = await r.json();
+    if (!creds.token || !creds.sid) return;
+    disconnectHsm();
+    const sock = new HSWebSocket('wss://mlhsm.kotaksecurities.com');
+    hsmWs = sock;
+    sock.onopen = function() {
+      hsmConnected = true;
+      const cnMsg = {Authorization: creds.token, Sid: creds.sid, type: 'cn'};
+      if (creds.dataCenter) cnMsg.dataCenter = creds.dataCenter;
+      sock.send(JSON.stringify(cnMsg));
+      clearInterval(hsmHbIv);
+      hsmHbIv = setInterval(() => { if (hsmConnected) sock.send(JSON.stringify({type: 'ti', scrips: ''})); }, 30000);
+      hsmSubscribePositions();
+    };
+    sock.onmessage = function(msg) {
+      let ticks;
+      try { ticks = JSON.parse(msg); } catch { return; }
+      if (!Array.isArray(ticks)) ticks = [ticks];
+      const now = Date.now();
+      let changed = false;
+      ticks.forEach(tick => {
+        const tok = String(tick.tk ?? '');
+        const ltp = parseFloat(tick.ltp);
+        if (!tok || ltp == null || isNaN(ltp)) return;
+        const info = frontendTokMap[tok];
+        if (!info) return;
+        state.liveLtps[info.sym] = ltp;
+        state.hsmLtpTime[info.sym] = now;
+        state.lastHsmTick = now;
+        changed = true;
+      });
+      if (changed) { patchPnl(); patchChainLtps(); }
+    };
+    sock.onclose = function() {
+      hsmConnected = false;
+      clearInterval(hsmHbIv);
+      if (state.authStep === 'terminal') {
+        hsmReconnectTimeout = setTimeout(connectHsmDirect, 5000);
+      }
+    };
+    sock.onerror = function() { hsmConnected = false; };
+  } catch {}
+}
+
+function disconnectHsm() {
+  hsmConnected = false;
+  clearInterval(hsmHbIv);
+  clearTimeout(hsmReconnectTimeout);
+  hsmHbIv = hsmReconnectTimeout = null;
+  if (hsmWs) { try { hsmWs.onclose = null; hsmWs.close(); } catch {} hsmWs = null; }
+}
+
+function hsmSubscribePositions() {
+  if (!hsmConnected || !hsmWs) return;
+  const scrips = Object.entries(frontendTokMap).map(([tok, info]) => `${info.seg}|${tok}`).join('&');
+  if (!scrips) return;
+  hsmWs.send(JSON.stringify({type: 'mws', scrips, channelnum: 1}));
+}
+
+async function refreshSpot() {
+  const seq = ++_spotSeq;
+  try {
+    const r = await api(`/api/spot/${state.currentIndex}`);
+    if (seq !== _spotSeq) return;
+    const p = parseFloat(r.spot);
+    if (p > 0) { state.spotPrice = p; renderSpotPrice(); }
+  } catch {}
+}
+
+async function loadExpiries() {
+  try {
+    const r = await api(`/api/expiries/${state.currentIndex}`);
+    state.expiries = r.expiries || [];
+    const nearest = state.expiries.find(e => e.is_nearest);
+    if (nearest) state.selectedExpiry = nearest.label;
+    else if (state.expiries.length > 0) state.selectedExpiry = state.expiries[0].label;
+    patchExpirySelect();
+    loadChain();
+  } catch (e) { console.error('loadExpiries error:', e); }
+}
+function patchExpirySelect() {
+  const sel = $('#sel-exp'); if (!sel) return;
+  sel.innerHTML = state.expiries.map(e => `<option value="${e.label}" ${e.label===state.selectedExpiry?'selected':''}>${e.label}</option>`).join('');
+}
+
+function autoSelectStrike() {
+  if (!state.chain.length) return;
+  const openPos = state.positions.filter(p => getNetQty(p) !== 0);
+  if (openPos.length > 0) {
+    const matchedStrikeNums = new Set();
+    let lastMatchedIdx = -1;
+    openPos.forEach(p => {
+      const sym = p.trdSym || '';
+      const idx = state.chain.findIndex(row => row.ce_ts === sym || row.pe_ts === sym);
+      if (idx >= 0) { matchedStrikeNums.add(state.chain[idx].strike); lastMatchedIdx = idx; }
+    });
+    if (matchedStrikeNums.size === 1 && lastMatchedIdx >= 0) {
+      state.selectedStrike = state.chain[lastMatchedIdx];
+      state.selectedIdx = lastMatchedIdx;
+      updatePrecomputed();
+      return;
+    }
+  }
+  try {
+    const allStrikes = JSON.parse(localStorage.getItem('akatsuki_strikes') || '{}');
+    const saved = allStrikes[state.currentIndex];
+    if (saved && saved.expiry === state.selectedExpiry && saved.strike) {
+      const savedIdx = state.chain.findIndex(row => row.strike === saved.strike);
+      if (savedIdx >= 0) {
+        state.selectedStrike = state.chain[savedIdx];
+        state.selectedIdx = savedIdx;
+        updatePrecomputed();
+        return;
+      }
+    }
+  } catch {}
+  const atmIdx = state.chain.findIndex(row => row.is_atm);
+  if (atmIdx >= 0) { state.selectedStrike = state.chain[atmIdx]; state.selectedIdx = atmIdx; updatePrecomputed(); }
+}
+
+async function loadChain() {
+  state.chainLoading = true; state.selectedStrike = null; state.selectedIdx = -1;
+  renderChain(); renderActionBar();
+  try {
+    const r = await api(`/api/option-chain/${state.currentIndex}?num_strikes=${state.numStrikes}&expiry=${encodeURIComponent(state.selectedExpiry)}`);
+    if (r.error) { state.chain = []; state.chainLoading = false; renderChain(); renderActionBar(); renderMobileBar(); return; }
+    if (r.spot_price) { state.spotPrice = parseFloat(r.spot_price); renderSpotPrice(); }
+    state.chain = r.chain || [];
+    chainTokSet.forEach(tok => delete frontendTokMap[tok]);
+    chainTokSet = new Set();
+    state.chain.forEach(row => {
+      if (row.ce_symbol && row.ce_ts && row.ce_seg) {
+        frontendTokMap[row.ce_symbol] = {sym: row.ce_ts, seg: row.ce_seg};
+        chainTokSet.add(row.ce_symbol);
+      }
+      if (row.pe_symbol && row.pe_ts && row.pe_seg) {
+        frontendTokMap[row.pe_symbol] = {sym: row.pe_ts, seg: row.pe_seg};
+        chainTokSet.add(row.pe_symbol);
+      }
+    });
+    hsmSubscribePositions();
+    autoSelectStrike();
+  } catch (e) { console.error('loadChain error:', e); }
+  state.chainLoading = false;
+  updatePrecomputed();
+  renderChain(); renderActionBar(); renderMobileBar();
+}
+
+async function loadPositions() {
+  const seq = ++_posSeq;
+  try {
+    const r = await api('/api/positions');
+    if (seq !== _posSeq) return;
+    const st = (r.stat||'').toLowerCase();
+    state.positions = (st === 'ok' && r.data?.length) ? r.data.sort((a,b) => {
+      const s = (a.trdSym||'').localeCompare(b.trdSym||'');
+      if (s !== 0) return s;
+      return (a.prod||'').localeCompare(b.prod||'');
+    }) : [];
+    state.positions.forEach(p => {
+      if (p._ltp && p.trdSym) state.liveLtps[p.trdSym] = parseFloat(p._ltp);
+      if (p.tok && p.trdSym && p.exSeg) frontendTokMap[p.tok] = {sym: p.trdSym, seg: p.exSeg};
+    });
+    hsmSubscribePositions();
+  } catch { if (seq !== _posSeq) return; state.positions = []; }
+  autoSelectStrike();
+  renderChain();
+  renderPositions();
+  patchPnl();
+  renderActionBar();
+  renderMobileBar();
+  patchBadges();
+  if (state.activeTab === 'positions') renderTabScreen();
+}
+
+function startLtpPolling() {
+  // Server pushes ltp_tick via WebSocket every 500ms (ltpPoller goroutine),
+  // mirroring spotPoller. Frontend just runs patchPnl on a timer as a
+  // safety net in case a tick is missed.
+  if (ltpIv) { clearTimeout(ltpIv); ltpIv = null; }
+  const poll = () => { patchPnl(); ltpIv = setTimeout(poll, 500); };
+  poll();
+}
+
+async function loadOrders() {
+  try {
+    const r = await api('/api/orderbook');
+    const st = (r.stat||'').toLowerCase();
+    if (st === 'ok' && r.data?.length) {
+      state.orders = [...r.data].sort((a,b) => {
+        const td = parseInt(b.boeSec||'0') - parseInt(a.boeSec||'0');
+        if (td !== 0) return td;
+        return (b.nOrdNo||'').localeCompare(a.nOrdNo||'');
+      });
+    } else state.orders = [];
+  } catch { state.orders = []; }
+  renderOrders();
+  patchBadges();
+  if (state.activeTab === 'orders') renderTabScreen();
+}
+
+async function loadLimits() {
+  try {
+    const r = await api('/api/limits');
+    if (r.stat === 'Ok') {
+      const fmt = v => '\u20B9' + parseFloat(v||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+      state.funds = {available:fmt(r.Net), used:fmt(r.MarginUsed), collateral:fmt(r.CollateralValue)};
+      renderFunds();
+    }
+  } catch {}
+}
+
+function updatePrecomputed() {
+  precomputed = {};
+  if (!state.selectedStrike) return;
+  const s = state.selectedStrike;
+  for (const ot of ['CE','PE']) {
+    const p = ot.toLowerCase();
+    const ts = s[`${p}_ts`], es = s[`${p}_seg`], lotSize = s[`${p}_lot`] || 1, tok = s[`${p}_symbol`] || '';
+    if (!ts) continue;
+    for (const tt of ['B','S']) {
+      const qty = lotSize * state.lots;
+      precomputed[`${tt}_${ot}`] = JSON.stringify({am:'NO',dq:'0',es,mp:'0',pc:'MIS',pf:'N',pr:'0',pt:'MKT',qt:String(qty),rt:'DAY',tp:'0',ts,tt,tok});
+    }
+  }
+}
+function changeLots(delta) {
+  state.lots = Math.max(1, Math.min(50, state.lots + delta));
+  updatePrecomputed();
+  const d = $('#inp-lots'); if (d) d.value = state.lots;
+  const m = document.querySelector('#mobile-bar input[type=number]'); if (m) m.value = state.lots;
+}
+function setLots(val) {
+  state.lots = Math.max(1, Math.min(50, parseInt(val) || 1));
+  updatePrecomputed();
+  const d = $('#inp-lots'); if (d) d.value = state.lots;
+  const m = document.querySelector('#mobile-bar input[type=number]'); if (m) m.value = state.lots;
+}
+function patchBadges() {
+  const posBtn = $('#btn-pos-toggle');
+  if (posBtn) {
+    let b = $('#pos-cnt-badge');
+    if (state.positions.length > 0) {
+      if (!b) { b = document.createElement('span'); b.id = 'pos-cnt-badge'; b.className = 'panel-cnt-badge'; posBtn.appendChild(b); }
+      b.textContent = state.positions.length;
+    } else { b?.remove(); }
+  }
+  const ordBtn = $('#btn-ord-toggle');
+  if (ordBtn) {
+    let b = $('#ord-cnt-badge');
+    if (state.orders.length > 0) {
+      if (!b) { b = document.createElement('span'); b.id = 'ord-cnt-badge'; b.className = 'panel-cnt-badge'; ordBtn.appendChild(b); }
+      b.textContent = state.orders.length;
+    } else { b?.remove(); }
+  }
+  // patch positions tab header P&L live
+  if (state.activeTab === 'positions') {
+    const openPos = state.positions.filter(p => getNetQty(p) !== 0);
+    const closedPos = state.positions.filter(p => getNetQty(p) === 0);
+    const totalPnl = [...openPos,...closedPos].reduce((s,p) => s+getPnl(p), 0);
+    const openPnl = openPos.reduce((s,p) => s+getPnl(p), 0);
+    const closedPnl = closedPos.reduce((s,p) => s+getPnl(p), 0);
+    const fmtPnl = v => `${v>=0?'+':'-'}\u20B9${Math.abs(v).toFixed(2)}`;
+    const pnlC = v => v > 0 ? 'var(--gn)' : v < 0 ? 'var(--rd)' : 'var(--tx3)';
+    const amtEl = $('#pt-pnl-amount');
+    if (amtEl) {
+      amtEl.textContent = fmtPnl(totalPnl);
+      amtEl.style.color = pnlC(totalPnl);
+      const card = $('#pt-pnl-card');
+      if (card) { card.className = 'pos-pnl-card ' + (totalPnl>0?'pos':totalPnl<0?'neg':'neu'); }
+    }
+    openPos.forEach((p, i) => {
+      const pnl = getPnl(p);
+      const sym = p.trdSym??p.sym??p.tsym??'--';
+      const ltp = state.liveLtps[sym] || (p._ltp?parseFloat(p._ltp):0);
+      const pnlEl = $(`#pt-pnl-${i}`);
+      if (pnlEl) { pnlEl.textContent = fmtPnl(pnl); pnlEl.style.color = pnlC(pnl); }
+      const ltpEl = $(`#pt-ltp-${i}`);
+      if (ltpEl) ltpEl.textContent = ltp > 0 ? '\u20B9'+ltp.toFixed(2) : '--';
+    });
+  }
+}
+
+function toggleSafety() {
+  state.safetyLock = !state.safetyLock;
+  renderActionBar(); renderMobileBar();
+  const usrBtn = document.getElementById('usr-safety-btn');
+  if (usrBtn) {
+    usrBtn.className = `safety-btn ${state.safetyLock?'locked':'live'}`;
+    usrBtn.innerHTML = state.safetyLock ? '&#x1F512; LOCKED' : '&#x1F513; LIVE';
+  }
+  addToast(state.safetyLock ? '\uD83D\uDD12 Safety lock ON — trading blocked' : '\uD83D\uDD13 Safety lock OFF — trading live', state.safetyLock ? 'error' : 'success');
+}
+
+function fire(tt, ot) {
+  if (state.safetyLock) { addToast('\uD83D\uDD12 Safety lock is ON — toggle it off to trade', 'error'); return; }
+  if (!state.selectedStrike) { addToast('Select a strike first','error'); return; }
+  const key = `${tt}_${ot}`;
+  const jData = precomputed[key];
+  if (!jData) { addToast('No symbol available','error'); return; }
+  const action = `${tt==='B'?'BUY':'SELL'} ${ot} ${state.selectedStrike.strike}`;
+  // Immediate feedback — real result (filled order no. / rejection) arrives via WebSocket order_result
+  addToast(`${action} x${state.lots} sent`, 'info');
+  fetch('/api/order/fast', {method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({jData,action})})
+    .then(r => { if (!r.ok) addToast(r.status === 401 || r.status === 403 ? 'Session expired — please refresh the page' : 'Order request failed', 'error'); })
+    .catch(() => addToast('Network error','error'));
+}
+
+function pickStrike(i) {
+  if (!state.chain[i]) return;
+  state.selectedStrike = state.chain[i];
+  state.selectedIdx = i;
+  updatePrecomputed();
+  try {
+    const allStrikes = JSON.parse(localStorage.getItem('akatsuki_strikes') || '{}');
+    allStrikes[state.currentIndex] = { expiry: state.selectedExpiry, strike: state.chain[i].strike };
+    localStorage.setItem('akatsuki_strikes', JSON.stringify(allStrikes));
+  } catch {}
+  renderChain(); renderActionBar(); renderMobileBar();
+}
+
+function switchIndex(idx) {
+  state.currentIndex = idx;
+  state.selectedStrike = null; state.selectedIdx = -1; state.chain = [];
+  loadExpiries(); refreshSpot();
+  renderChain(); renderActionBar(); renderMobileBar();
+}
+
+async function closeAllPositions() {
+  try {
+    const r = await apiPost('/api/order/close-all', {});
+    if (r.status === 'ok') { addToast(`Closing ${r.closed} position(s) at market...`,'info'); setTimeout(() => { loadPositions(); loadOrders(); }, 1500); }
+    else addToast(r.message || 'Close all failed','error');
+  } catch { addToast('Network error','error'); }
+}
+
+async function cancelOrd(n) {
+  try {
+    const r = await apiPost('/api/order/cancel', {on:n});
+    if (r.stat === 'Ok') addToast('Order cancelled','success');
+    else addToast(r.emsg || 'Cancel failed','error');
+    loadOrders();
+  } catch { addToast('Network error','error'); }
+}
+
+// ─── Surgical PnL patch ───
+function patchPnl() {
+  if (state.authStep !== 'terminal') return;
+  const openPos = state.positions.filter(p => getNetQty(p) !== 0);
+  const closedPos = state.positions.filter(p => getNetQty(p) === 0);
+  const openPnl = openPos.reduce((s, p) => s + getPnl(p), 0);
+  const closedPnl = closedPos.reduce((s, p) => s + getPnl(p), 0);
+  const totalPnl = openPnl + closedPnl;
+  const c = (v) => v > 0 ? 'var(--gn)' : v < 0 ? 'var(--rd)' : 'var(--tx3)';
+  const fmt = (v) => `${v >= 0 ? '+' : '-'}\u20B9${Math.abs(v).toFixed(2)}`;
+
+  const tEl = document.getElementById('pnl-total');
+  if (tEl) { tEl.textContent = fmt(totalPnl); tEl.style.color = c(totalPnl); }
+  const oEl = document.getElementById('pnl-open');
+  if (oEl) { oEl.textContent = fmt(openPnl); oEl.style.color = c(openPnl); }
+  const cEl = document.getElementById('pnl-closed');
+  if (cEl) { cEl.textContent = fmt(closedPnl); cEl.style.color = c(closedPnl); }
+
+  openPos.forEach((p, i) => {
+    const pnl = getPnl(p);
+    const pEl = document.getElementById(`pnl-pos-${i}`);
+    if (pEl) { pEl.textContent = fmt(pnl); pEl.style.color = pnl >= 0 ? 'var(--gn)' : 'var(--rd)'; }
+    const sym = p.trdSym ?? p.sym ?? p.tsym ?? '';
+    const ltp = state.liveLtps[sym] || (p._ltp ? parseFloat(p._ltp) : 0);
+    const lEl = document.getElementById(`ltp-pos-${i}`);
+    if (lEl) lEl.textContent = ltp > 0 ? ` \u2192 ${ltp.toFixed(2)}` : '';
+  });
+
+  const mEl = document.getElementById('pnl-mobile');
+  if (mEl) {
+    mEl.textContent = `P&L ${totalPnl >= 0 ? '+' : ''}\u20B9${totalPnl.toFixed(0)}`;
+    mEl.style.color = c(totalPnl);
+  }
+
+  const cpEl = document.getElementById('ctrl-mob-pnl');
+  if (cpEl) {
+    cpEl.textContent = `${openPnl >= 0 ? '+' : '-'}\u20B9${Math.abs(openPnl).toFixed(0)}`;
+    cpEl.style.color = c(openPnl);
+  }
+
+  const abEl = document.getElementById('pnl-action-bar');
+  if (abEl) {
+    abEl.textContent = fmt(totalPnl);
+    abEl.style.color = c(totalPnl);
+    const wrap = document.getElementById('pnl-action-bar-wrap');
+    if (wrap) {
+      wrap.style.background = totalPnl > 0 ? 'var(--gn-a)' : totalPnl < 0 ? 'var(--rd-a)' : 'rgba(100,116,139,.08)';
+      wrap.style.borderColor = totalPnl > 0 ? 'rgba(16,185,129,.2)' : totalPnl < 0 ? 'rgba(239,68,68,.2)' : 'var(--bd)';
+    }
+  }
+  // patch positions tab live
+  if (state.activeTab === 'positions') {
+    const hdrPnl = document.getElementById('pt-hdr-pnl');
+    if (hdrPnl) { hdrPnl.textContent = fmt(totalPnl); hdrPnl.style.color = c(totalPnl); }
+    const amtEl = document.getElementById('pt-pnl-amount');
+    if (amtEl) {
+      amtEl.textContent = fmt(totalPnl);
+      amtEl.style.color = c(totalPnl);
+      const card = document.getElementById('pt-pnl-card');
+      if (card) card.className = 'pos-pnl-card ' + (totalPnl>0?'pos':totalPnl<0?'neg':'neu');
+    }
+    openPos.forEach((p, i) => {
+      const pnl = getPnl(p);
+      const sym = p.trdSym??p.sym??p.tsym??'';
+      const ltp = state.liveLtps[sym]||(p._ltp?parseFloat(p._ltp):0);
+      const pEl = document.getElementById(`pt-pnl-${i}`);
+      if (pEl) { pEl.textContent = fmt(pnl); pEl.style.color = pnl>=0?'var(--gn)':'var(--rd)'; }
+      const lEl = document.getElementById(`pt-ltp-${i}`);
+      if (lEl) lEl.textContent = ltp>0?'\u20B9'+ltp.toFixed(2):'--';
+    });
+  }
+}
+
+function patchChainLtps() {
+  state.chain.forEach((row, i) => {
+    if (row.ce_ts) {
+      const el = document.getElementById(`chain-ce-ltp-${i}`);
+      if (el) {
+        const v = state.liveLtps[row.ce_ts];
+        el.textContent = (v && v > 0) ? v.toFixed(2) : '—';
+      }
+    }
+    if (row.pe_ts) {
+      const el = document.getElementById(`chain-pe-ltp-${i}`);
+      if (el) {
+        const v = state.liveLtps[row.pe_ts];
+        el.textContent = (v && v > 0) ? v.toFixed(2) : '—';
+      }
+    }
+  });
+}
+
+// ─── Render functions ───
+function render() {
+  const app = $('#app');
+  app.innerHTML = '';
+  if (state.authStep === 'login') app.appendChild(renderLoginScreen());
+  else if (state.authStep === 'pending') app.appendChild(renderPendingScreen());
+  else if (state.authStep === 'credentials') app.appendChild(renderCredentialsScreen());
+  else if (state.authStep === 'totp') app.appendChild(renderTotpScreen());
+  else app.appendChild(renderTerminal());
+  renderToasts();
+}
+
+function renderLoginScreen() {
+  const wrap = document.createElement('div');
+  wrap.className = 'auth-bg';
+  wrap.innerHTML = `
+    <div class="auth-card anim-fade-up">
+      <span class="auth-logo-icon">&#x26A1;</span>
+      <span class="auth-brand">AKATSUKI</span>
+      <h1 class="auth-title" id="auth-title">${state.isRegister ? 'Create Account' : 'Welcome Back'}</h1>
+      <p class="auth-sub" id="auth-sub">${state.isRegister ? 'Sign up to start trading' : 'Sign in to your trading account'}</p>
+      <input id="inp-email" type="email" class="auth-input" placeholder="Email address" value="${state.authEmail}" data-testid="input-email">
+      <input id="inp-pw" type="password" class="auth-input" placeholder="Password" value="${state.authPassword}" data-testid="input-password">
+      <button id="btn-login" class="auth-btn-primary" data-testid="button-login" ${state.authLoading?'disabled':''}>${state.authLoading ? '...' : state.isRegister ? 'Create Account' : 'Sign In'}</button>
+      <button id="btn-toggle" class="auth-btn-link" data-testid="button-toggle-register">${state.isRegister ? 'Already have an account? Sign In' : "Don't have an account? Create one"}</button>
+    </div>`;
+  setTimeout(() => {
+    const ie = $('#inp-email'), ip = $('#inp-pw');
+    // Use .oninput / .onkeydown / .onclick assignments (not addEventListener) so that if
+    // render() is called twice in quick succession (e.g. auto-redirect + manual click race),
+    // the second assignment simply overwrites the first — preventing duplicate handlers.
+    if (ie) { ie.oninput = e => state.authEmail = e.target.value; ie.onkeydown = e => { if (e.key==='Enter') doAuthLogin(); }; ie.focus(); }
+    if (ip) { ip.oninput = e => state.authPassword = e.target.value; ip.onkeydown = e => { if (e.key==='Enter') doAuthLogin(); }; }
+    const bl = $('#btn-login'); if (bl) bl.onclick = doAuthLogin;
+    const bt = $('#btn-toggle');
+    if (bt) bt.onclick = () => { state.isRegister = !state.isRegister; render(); };
+  }, 0);
+  return wrap;
+}
+
+function stopApprovalPolling() {
+  if (approvalIv) { clearInterval(approvalIv); approvalIv = null; }
+  if (approvalRedirectTimeout) { clearTimeout(approvalRedirectTimeout); approvalRedirectTimeout = null; }
+}
+function goToLogin() { stopApprovalPolling(); state.authStep = 'login'; state.authPassword = ''; state.isRegister = false; render(); }
+function goToRegister() { stopApprovalPolling(); state.authStep = 'login'; state.authPassword = ''; state.authEmail = ''; state.pendingEmail = ''; state.isRegister = true; render(); }
+
+function renderPendingScreen() {
+  stopApprovalPolling();
+  const wrap = document.createElement('div');
+  wrap.className = 'auth-bg';
+  wrap.innerHTML = `
+    <div class="auth-card anim-fade-up" style="max-width:400px">
+      <span class="auth-logo-icon" id="pending-icon">&#x23F3;</span>
+      <span class="auth-brand">AKATSUKI</span>
+      <h1 class="auth-title" id="pending-title">Awaiting Approval</h1>
+      <p style="font-size:13px;margin-bottom:6px;color:var(--bl);font-weight:500">${state.pendingEmail}</p>
+      <p class="auth-sub" id="pending-desc">Your account has been created. The admin has been notified and will review your request shortly.</p>
+      <div id="pending-status-box" class="pending-box waiting">
+        <span class="pending-dot anim-pulse" id="pending-dot" style="background:var(--bl)"></span>
+        <span id="pending-status-text" style="font-size:12px;color:var(--bl);font-weight:500">Waiting for admin approval...</span>
+      </div>
+      <button id="btn-back-login" class="auth-btn-primary" style="background:var(--sf2);box-shadow:none;border:1px solid var(--bd);color:var(--tx2)">Already approved? Sign In</button>
+    </div>`;
+  setTimeout(() => {
+    const bb = $('#btn-back-login'); if (bb) bb.addEventListener('click', goToLogin);
+    const checkApproval = async () => {
+      try {
+        const r = await api(`/api/auth/approval-status?email=${encodeURIComponent(state.pendingEmail)}`);
+        if (r.status === 'approved') {
+          stopApprovalPolling();
+          const icon=$('#pending-icon'),title=$('#pending-title'),desc=$('#pending-desc'),box=$('#pending-status-box'),dot=$('#pending-dot'),txt=$('#pending-status-text'),btn=$('#btn-back-login');
+          if(icon)icon.textContent='✅';
+          if(title){title.textContent='Request Approved!';title.style.color='var(--gn)'}
+          if(desc)desc.textContent='Your account has been approved. Redirecting to sign in...';
+          if(box){box.className='pending-box approved'}
+          if(dot){dot.style.background='var(--gn)';dot.classList.remove('anim-pulse')}
+          if(txt){txt.textContent='Approved by admin';txt.style.color='var(--gn)'}
+          if(btn)btn.textContent='Sign In Now';
+          approvalRedirectTimeout = setTimeout(goToLogin, 3000);
+        } else if (r.status === 'not_found') {
+          stopApprovalPolling();
+          const icon=$('#pending-icon'),title=$('#pending-title'),desc=$('#pending-desc'),box=$('#pending-status-box'),dot=$('#pending-dot'),txt=$('#pending-status-text'),btn=$('#btn-back-login');
+          if(icon)icon.textContent='❌';
+          if(title){title.textContent='Request Rejected';title.style.color='var(--rd)'}
+          if(desc)desc.textContent='Your registration was rejected by the admin. Please register with a different email.';
+          if(box){box.className='pending-box rejected'}
+          if(dot){dot.style.background='var(--rd)';dot.classList.remove('anim-pulse')}
+          if(txt){txt.textContent='Rejected by admin';txt.style.color='var(--rd)'}
+          if(btn){btn.textContent='Register with Different Email';btn.onclick=goToRegister}
+          approvalRedirectTimeout = setTimeout(goToRegister, 4000);
+        }
+      } catch {}
+    };
+    checkApproval();
+    approvalIv = setInterval(checkApproval, 5000);
+  }, 0);
+  return wrap;
+}
+
+function renderCredentialsScreen() {
+  const wrap = document.createElement('div');
+  wrap.className = 'auth-bg';
+  const fields = [
+    {id:'credAT',label:'Access Token',val:state.credAccessToken,key:'credAccessToken',type:'text'},
+    {id:'credMob',label:'Mobile Number',val:state.credMobile,key:'credMobile',type:'text'},
+    {id:'credMpin',label:'MPIN',val:state.credMpin,key:'credMpin',type:'password'},
+    {id:'credUcc',label:'UCC (Client Code)',val:state.credUcc,key:'credUcc',type:'text'},
+  ];
+  let fieldsHtml = fields.map(f => `
+    <div class="auth-field">
+      <label class="auth-field-label">${f.label}</label>
+      <input id="${f.id}" type="${f.type}" value="${f.val}" class="auth-input mono" style="margin-bottom:0" data-testid="input-${f.id}">
+    </div>`).join('');
+  wrap.innerHTML = `
+    <div class="auth-card anim-fade-up" style="max-width:440px">
+      <span class="auth-logo-icon">&#x1F511;</span>
+      <span class="auth-brand">AKATSUKI</span>
+      <h1 class="auth-title">Kotak Credentials</h1>
+      <p class="auth-sub">Enter your Kotak Securities API credentials. These are saved securely and only need to be entered once.</p>
+      ${fieldsHtml}
+      <button id="btn-save-cred" class="auth-btn-primary green" style="margin-top:10px" data-testid="button-save-credentials" ${state.credSaving?'disabled':''}>${state.credSaving ? 'Saving...' : 'Save & Continue'}</button>
+    </div>`;
+  setTimeout(() => {
+    fields.forEach(f => { const el = $(`#${f.id}`); if (el) el.addEventListener('input', e => state[f.key] = e.target.value); });
+    const bs = $('#btn-save-cred'); if (bs) bs.addEventListener('click', doSaveCredentials);
+  }, 0);
+  return wrap;
+}
+
+function renderTotpScreen() {
+  const wrap = document.createElement('div');
+  wrap.className = 'auth-bg';
+  wrap.innerHTML = `
+    <div class="auth-card anim-fade-up" style="max-width:380px">
+      <span class="auth-logo-icon">&#x1F510;</span>
+      <span class="auth-brand">AKATSUKI</span>
+      <h1 class="auth-title">Enter TOTP</h1>
+      <p style="font-size:13px;margin-bottom:4px;color:var(--bl);font-weight:500">${state.authEmail}</p>
+      <p class="auth-sub">Enter your 6-digit authenticator code to connect to Kotak</p>
+      <input id="inp-totp" type="text" maxlength="6" placeholder="000000" value="${state.totp}" class="auth-input mono" style="font-size:26px;text-align:center;letter-spacing:14px;padding:14px" data-testid="input-totp">
+      <button id="btn-connect" class="auth-btn-primary" style="margin-top:6px" data-testid="button-connect" ${state.loggingIn?'disabled':''}>${state.loggingIn ? 'Connecting...' : 'Connect & Trade'}</button>
+      <button id="btn-signout" class="auth-btn-link" data-testid="button-back-logout">Sign out</button>
+    </div>`;
+  setTimeout(() => {
+    const it = $('#inp-totp');
+    if (it) { it.addEventListener('input', e => { state.totp = e.target.value.replace(/\D/g,'').slice(0,6); it.value = state.totp; }); it.addEventListener('keydown', e => { if (e.key==='Enter') doTotpLogin(); }); it.focus(); }
+    const bc = $('#btn-connect'); if (bc) bc.addEventListener('click', doTotpLogin);
+    const bs = $('#btn-signout'); if (bs) bs.addEventListener('click', () => { apiPost('/api/auth/logout',{}); stopTerminal(); state.authStep='login'; state.totp=''; state.isRegister=false; render(); });
+  }, 0);
+  return wrap;
+}
+
+function renderTerminal() {
+  const root = document.createElement('div');
+  root.style.cssText = 'display:flex;flex-direction:column;height:100vh;background:var(--bg)';
+  root.innerHTML = `
+    <header id="hdr" class="hdr"></header>
+    <div id="funds-bar" class="funds-bar"></div>
+    <div id="ctrl-bar" class="ctrl-bar"></div>
+    <div id="action-bar-desktop" class="action-bar"></div>
+    <div id="main-content" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
+    <footer id="footer-desktop" class="footer-desktop"></footer>
+    <div id="mobile-bar" class="mobile-bar"></div>
+    <div id="tab-screen" class="tab-screen"></div>
+    <div id="bottom-nav" class="bottom-nav"></div>`;
+
+  const mql = window.matchMedia('(min-width:768px)');
+  function applyMq() {
+    const isDesktop = mql.matches;
+    root.querySelector('#action-bar-desktop').style.display = isDesktop ? 'flex' : 'none';
+    root.querySelector('#footer-desktop').style.display = isDesktop ? 'flex' : 'none';
+    const mobileBar = root.querySelector('#mobile-bar');
+    const bottomNav = root.querySelector('#bottom-nav');
+    const tabScreen = root.querySelector('#tab-screen');
+    if (isDesktop) {
+      if (mobileBar) mobileBar.style.display = 'none';
+      if (bottomNav) bottomNav.style.display = 'none';
+      if (tabScreen) tabScreen.style.display = 'none';
+      root.style.paddingBottom = '0';
+    } else {
+      if (mobileBar) mobileBar.style.display = state.activeTab === 'scalper' ? 'flex' : 'none';
+      if (bottomNav) bottomNav.style.display = 'grid';
+      if (tabScreen) tabScreen.style.display = state.activeTab !== 'scalper' ? 'flex' : 'none';
+      root.style.paddingBottom = state.activeTab === 'scalper' ? '242px' : '0';
+    }
+  }
+  mql.addEventListener('change', applyMq);
+  setTimeout(applyMq, 0);
+  setTimeout(() => {
+    renderHeader(); renderFunds(); renderControls(); renderActionBar(); renderChain(); renderPositions(); renderOrders(); renderFooter(); renderMobileBar(); renderBottomNav();
+  }, 0);
+  return root;
+}
+
+function renderHeader() {
+  const el = $('#hdr'); if (!el) return;
+  el.innerHTML = `
+    <div class="hdr-brand">
+      <span class="hdr-brand-icon">&#x26A1;</span>
+      <span class="hdr-brand-name">AKATSUKI</span>
+    </div>
+    <div class="hdr-right">
+      <span class="hdr-clock" id="clock-el" data-testid="text-clock">${state.clock}</span>
+      <span class="hdr-user" data-testid="text-username">${state.greeting || state.authEmail}</span>
+      <div class="status-pill ${state.wsConnected?'live':'offline'}" data-testid="status-pill">
+        <span class="status-dot ${state.wsConnected?'anim-pulse':''}" style="background:${state.wsConnected?'var(--gn)':'var(--rd)'}"></span>
+        <span>${state.wsConnected ? 'Live' : 'Offline'}</span>
+      </div>
+      <button id="btn-logout" class="btn-logout" data-testid="button-logout">&#x23FB; Logout</button>
+    </div>`;
+  $('#btn-logout')?.addEventListener('click', doLogout);
+}
+
+function renderFunds() {
+  const el = $('#funds-bar'); if (!el) return;
+  el.innerHTML = `
+    <div class="fund-item"><span class="fund-lbl">Avl</span><span class="fund-val mono" data-testid="text-fund-avl">${state.funds.available}</span></div>
+    <div class="fund-item"><span class="fund-lbl">Used</span><span class="fund-val mono" data-testid="text-fund-used">${state.funds.used}</span></div>
+    <div class="fund-item"><span class="fund-lbl">Col</span><span class="fund-val mono" data-testid="text-fund-col">${state.funds.collateral}</span></div>
+    <div class="fund-item"><span class="fund-lbl">Saved</span><span class="fund-val mono green" data-testid="text-brokerage-saved">\u20B9${state.brokerageSaved.toLocaleString('en-IN')}</span></div>`;
+}
+
+function renderControls() {
+  const el = $('#ctrl-bar'); if (!el) return;
+  const expiryOpts = state.expiries.map(e => `<option value="${e.label}" ${e.label===state.selectedExpiry?'selected':''}>${e.label}</option>`).join('');
+  const cntBadge = c => c > 0 ? `<span class="panel-cnt-badge" style="margin-left:2px">${c}</span>` : '';
+  const openPos0 = state.positions.filter(p => getNetQty(p) !== 0);
+  const activePnl = openPos0.reduce((s,p) => s+getPnl(p), 0);
+  const pnlC0 = activePnl > 0 ? 'var(--gn)' : activePnl < 0 ? 'var(--rd)' : 'var(--tx3)';
+  const fmtP = v => `${v>=0?'+':'-'}\u20B9${Math.abs(v).toFixed(0)}`;
+  el.innerHTML = `
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">Index</span>
+        <select id="sel-idx" class="ctrl-select" data-testid="select-index">
+          <option value="NIFTY" ${state.currentIndex==='NIFTY'?'selected':''}>NIFTY 50</option>
+          <option value="BANKNIFTY" ${state.currentIndex==='BANKNIFTY'?'selected':''}>BANK NIFTY</option>
+          <option value="SENSEX" ${state.currentIndex==='SENSEX'?'selected':''}>SENSEX</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">Expiry</span>
+        <select id="sel-exp" class="ctrl-select" data-testid="select-expiry">${expiryOpts}</select>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-group">
+        <span class="ctrl-lbl">Strikes</span>
+        <select id="sel-str" class="ctrl-select" data-testid="select-strikes">
+          <option value="3" ${state.numStrikes===3?'selected':''}>±3</option>
+          <option value="5" ${state.numStrikes===5?'selected':''}>±5</option>
+          <option value="10" ${state.numStrikes===10?'selected':''}>±10</option>
+          <option value="15" ${state.numStrikes===15?'selected':''}>±15</option>
+        </select>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <button id="btn-chain-toggle" class="ctrl-btn ${state.showChain?'active-blue':''}" data-testid="button-toggle-chain">${state.showChain ? '&#x25BC; Hide Chain' : '&#x25B6; Option Chain'}</button>
+      ${state.showChain ? `<button id="btn-chain-refresh" class="ctrl-btn" data-testid="button-refresh-chain">&#x21BB;</button>` : ''}
+      <button id="btn-pos-toggle" class="ctrl-btn ${state.showPositions?'active-green':''}" data-testid="button-toggle-positions">
+        ${state.showPositions ? '&#x25BC;' : '&#x25B6;'} Positions
+      </button>
+      <button id="btn-ord-toggle" class="ctrl-btn ${state.showOrders?'active-yellow':''}" data-testid="button-toggle-orders">
+        ${state.showOrders ? '&#x25BC;' : '&#x25B6;'} Orders
+      </button>
+    </div>
+    <div class="ctrl-spacer"></div>
+    <div class="spot-wrap">
+      <span class="ctrl-mob-lbl">P&amp;L</span><span id="ctrl-mob-pnl" class="ctrl-mob-pnl-val" style="color:${pnlC0}">${fmtP(activePnl)}</span>
+      <span style="color:var(--bd2);margin:0 2px">│</span>
+      <span class="spot-lbl">Spot</span>
+      <span class="spot-val" id="spot-val" data-testid="text-spot-price">${state.spotPrice > 0 ? fmtPrice(state.spotPrice) : '--'}</span>
+    </div>`;
+
+  $('#sel-idx')?.addEventListener('change', e => switchIndex(e.target.value));
+  $('#sel-exp')?.addEventListener('change', e => { state.selectedExpiry = e.target.value; loadChain(); });
+  $('#sel-str')?.addEventListener('change', e => { state.numStrikes = parseInt(e.target.value); loadChain(); });
+  $('#btn-chain-toggle')?.addEventListener('click', () => {
+    state.showChain = !state.showChain;
+    const btn = $('#btn-chain-toggle');
+    if (btn) {
+      btn.className = `ctrl-btn ${state.showChain?'active-blue':''}`;
+      btn.innerHTML = state.showChain ? '&#x25BC; Hide Chain' : '&#x25B6; Option Chain';
+      if (state.showChain && !$('#btn-chain-refresh')) {
+        const rb = document.createElement('button');
+        rb.id = 'btn-chain-refresh'; rb.className = 'ctrl-btn'; rb.setAttribute('data-testid','button-refresh-chain');
+        rb.innerHTML = '&#x21BB;'; rb.addEventListener('click', () => loadChain());
+        btn.insertAdjacentElement('afterend', rb);
+      } else if (!state.showChain) { $('#btn-chain-refresh')?.remove(); }
+    }
+    renderChain();
+  });
+  $('#btn-chain-refresh')?.addEventListener('click', () => loadChain());
+  $('#btn-pos-toggle')?.addEventListener('click', () => {
+    state.showPositions = !state.showPositions;
+    const btn = $('#btn-pos-toggle');
+    if (btn) {
+      btn.className = `ctrl-btn ${state.showPositions?'active-green':''}`;
+      // Set plain text only — patchBadges() below appends the count badge.
+      // Never bake the badge into innerHTML here or it doubles with patchBadges.
+      btn.innerHTML = `${state.showPositions?'&#x25BC;':'&#x25B6;'} Positions`;
+    }
+    patchBadges();
+    renderPositions();
+  });
+  $('#btn-ord-toggle')?.addEventListener('click', () => {
+    state.showOrders = !state.showOrders;
+    const btn = $('#btn-ord-toggle');
+    if (btn) {
+      btn.className = `ctrl-btn ${state.showOrders?'active-yellow':''}`;
+      btn.innerHTML = `${state.showOrders?'&#x25BC;':'&#x25B6;'} Orders`;
+    }
+    patchBadges();
+    if (state.showPositions) {
+      const panel = $('#pos-ord-panel');
+      if (panel) {
+        panel.style.gridTemplateColumns = state.showOrders && window.matchMedia('(min-width:768px)').matches ? '1fr 1fr' : '1fr';
+        const posEl = panel.querySelector('#pos-panel');
+        if (posEl) posEl.style.borderRight = state.showOrders ? '1px solid var(--bd)' : 'none';
+      }
+      renderOrders();
+    } else {
+      renderPositions();
+    }
+    if (state.showOrders) loadOrders();
+  });
+  // Apply badges once now so they're visible immediately on initial render.
+  patchBadges();
+}
+
+function renderSpotPrice() {
+  const v = state.spotPrice > 0 ? fmtPrice(state.spotPrice) : '--';
+  const el = $('#spot-val'); if (el) el.textContent = v;
+}
+
+function renderActionBar() {
+  const el = $('#action-bar-desktop'); if (!el) return;
+  const s = state.selectedStrike;
+  const hasCe = s && s.ce_ts, hasPe = s && s.pe_ts;
+  const locked = state.safetyLock;
+  const canCe = hasCe && !locked, canPe = hasPe && !locked;
+  const op=state.positions.filter(p=>getNetQty(p)!==0), cl=state.positions.filter(p=>getNetQty(p)===0);
+  const pnl=op.reduce((s,p)=>s+getPnl(p),0)+cl.reduce((s,p)=>s+getPnl(p),0);
+  const pnlCol=pnl>0?'var(--gn)':pnl<0?'var(--rd)':'var(--tx3)';
+  const pnlBg=pnl>0?'var(--gn-a)':pnl<0?'var(--rd-a)':'rgba(100,116,139,.08)';
+  const pnlBd=pnl>0?'rgba(16,185,129,.2)':pnl<0?'rgba(239,68,68,.2)':'var(--bd)';
+  el.innerHTML = `
+    <div class="ab-side ab-side-left">
+      <div>
+        <span class="ab-type-badge ce">CALL</span>
+        <div class="ab-kbd-hint"><span class="ab-kbd">1</span> buy<br><span class="ab-kbd">3</span> sell</div>
+      </div>
+      <div class="ab-btns">
+        <button class="action-btn buy" data-testid="button-buy-ce" ${canCe?'':'disabled'} onclick="fire('B','CE')">&#x25B2; BUY CE</button>
+        <button class="action-btn sell" data-testid="button-sell-ce" ${canCe?'':'disabled'} onclick="fire('S','CE')">&#x25BC; SELL CE</button>
+      </div>
+    </div>
+    <div class="ab-center">
+      <div class="ab-strike-display" data-testid="text-selected-strike">
+        ${s ? `
+          <span class="ab-strike-num">${fmtStrike(s.strike)}</span>
+          <span class="ab-sym-badge">CE: ${s.ce_ts||'N/A'}</span>
+          <span class="ab-sym-badge">PE: ${s.pe_ts||'N/A'}</span>
+        ` : `<span class="ab-strike-empty">Select a strike from the option chain</span>`}
+      </div>
+      <div class="ab-controls">
+        <div class="lots-group">
+          <span class="lots-lbl">Lots</span>
+          <button class="lots-btn" data-testid="button-lot-minus" onclick="changeLots(-1)">&#x2212;</button>
+          <input id="inp-lots" type="number" value="${state.lots}" class="lots-input" data-testid="input-lots">
+          <button class="lots-btn" data-testid="button-lot-plus" onclick="changeLots(1)">+</button>
+        </div>
+        ${state.positions.length>0 ? `<div id="pnl-action-bar-wrap" class="pnl-badge" style="background:${pnlBg};border-color:${pnlBd}"><span class="pnl-badge-lbl">P&L</span><span id="pnl-action-bar" class="pnl-badge-val" style="color:${pnlCol}">${pnl>=0?'+':'-'}\u20B9${Math.abs(pnl).toFixed(2)}</span></div>` : ''}
+        <button onclick="toggleSafety()" data-testid="button-safety-toggle" class="safety-btn ${locked?'locked':'live'}">${locked?'&#x1F512; LOCKED':'&#x1F513; LIVE'}</button>
+      </div>
+    </div>
+    <div class="ab-side ab-side-right">
+      <div class="ab-btns">
+        <button class="action-btn buy" data-testid="button-buy-pe" ${canPe?'':'disabled'} onclick="fire('B','PE')">&#x25B2; BUY PE</button>
+        <button class="action-btn sell" data-testid="button-sell-pe" ${canPe?'':'disabled'} onclick="fire('S','PE')">&#x25BC; SELL PE</button>
+      </div>
+      <div>
+        <span class="ab-type-badge pe">PUT</span>
+        <div class="ab-kbd-hint"><span class="ab-kbd">7</span> buy<br><span class="ab-kbd">9</span> sell</div>
+      </div>
+    </div>`;
+  const il = $('#inp-lots');
+  if (il) il.addEventListener('change', e => setLots(e.target.value));
+}
+
+function renderChain() {
+  const mc = $('#main-content'); if (!mc) return;
+  let chainEl = $('#chain-panel');
+  if (!state.showChain) { if (chainEl) chainEl.remove(); return; }
+  if (!chainEl) {
+    chainEl = document.createElement('div');
+    chainEl.id = 'chain-panel';
+    chainEl.style.cssText = 'overflow-y:auto;overflow-x:hidden;flex-shrink:1;min-height:80px;max-height:40vh;border-bottom:1px solid var(--bd);scroll-padding-top:32px';
+    mc.prepend(chainEl);
+  }
+  if (state.chainLoading) {
+    chainEl.innerHTML = `<div style="padding:32px;text-align:center"><div class="spinner"></div></div>`;
+    return;
+  }
+  if (state.chain.length === 0) {
+    chainEl.innerHTML = `<div class="empty-state">${state.expiries.length===0 ? 'Loading instruments...' : 'No data available'}</div>`;
+    return;
+  }
+  const fmtLtp = (sym) => {
+    const v = state.liveLtps[sym];
+    return (v && v > 0) ? v.toFixed(2) : '—';
+  };
+  const rows = state.chain.map((row, i) => {
+    const sel = state.selectedIdx === i;
+    const cls = sel ? 'chain-row selected' : row.is_atm ? 'chain-row atm' : 'chain-row';
+    return `<tr class="${cls}" data-i="${i}" data-testid="row-strike-${row.strike}">
+      <td class="ce-side">
+        <span id="chain-ce-ltp-${i}" class="chain-ltp">${row.ce_ts?fmtLtp(row.ce_ts):'&mdash;'}</span>
+        <span class="chain-ltp-sym">${row.ce_ts||''}</span>
+      </td>
+      <td class="lot-cell">${row.ce_ts?row.ce_lot:'&mdash;'}</td>
+      <td class="strike-cell">${fmtStrike(row.strike)}${row.is_atm?'<span class="atm-badge">ATM</span>':''}</td>
+      <td class="lot-cell">${row.pe_ts?row.pe_lot:'&mdash;'}</td>
+      <td class="pe-side">
+        <span id="chain-pe-ltp-${i}" class="chain-ltp">${row.pe_ts?fmtLtp(row.pe_ts):'&mdash;'}</span>
+        <span class="chain-ltp-sym">${row.pe_ts||''}</span>
+      </td>
+    </tr>`;
+  }).join('');
+  chainEl.innerHTML = `<table>
+    <thead class="chain-thead"><tr>
+      <th class="ce-col">CE LTP</th>
+      <th class="ce-col">Lot</th>
+      <th class="strike-col">Strike</th>
+      <th class="pe-col">Lot</th>
+      <th class="pe-col">PE LTP</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+  chainEl.querySelectorAll('tr[data-i]').forEach(tr => {
+    tr.addEventListener('click', () => pickStrike(parseInt(tr.dataset.i)));
+  });
+  requestAnimationFrame(() => {
+    const target = chainEl.querySelector('tr.selected') || chainEl.querySelector('tr.atm');
+    if (target) target.scrollIntoView({ block: 'center' });
+  });
+}
+
+function renderPositions() {
+  const mc = $('#main-content'); if (!mc) return;
+  let panel = $('#pos-ord-panel');
+  if (!state.showPositions && !state.showOrders) { if (panel) panel.remove(); return; }
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'pos-ord-panel';
+    panel.style.cssText = `flex:1;min-height:0;display:grid;border-top:${state.showChain?'none':'1px solid var(--bd)'}`;
+    mc.appendChild(panel);
+  }
+  if (state.showPositions && state.showOrders) panel.style.gridTemplateColumns = window.matchMedia('(min-width:768px)').matches ? '1fr 1fr' : '1fr';
+  else panel.style.gridTemplateColumns = '1fr';
+
+  let posEl = panel.querySelector('#pos-panel');
+  if (!state.showPositions) { if (posEl) posEl.remove(); renderOrders(); return; }
+  if (!posEl) {
+    posEl = document.createElement('div');
+    posEl.id = 'pos-panel';
+    posEl.style.cssText = 'display:flex;flex-direction:column;overflow:hidden';
+    panel.prepend(posEl);
+  }
+  posEl.style.borderRight = state.showOrders ? '1px solid var(--bd)' : 'none';
+
+  const openPos = state.positions.filter(p => getNetQty(p) !== 0);
+  const closedPos = state.positions.filter(p => getNetQty(p) === 0);
+  const openPnl = openPos.reduce((s,p) => s + getPnl(p), 0);
+  const closedPnl = closedPos.reduce((s,p) => s + getPnl(p), 0);
+  const totalPnl = openPnl + closedPnl;
+  const pnlC = v => v > 0 ? 'var(--gn)' : v < 0 ? 'var(--rd)' : 'var(--tx3)';
+  const fmt = v => `${v>=0?'+':'-'}\u20B9${Math.abs(v).toFixed(2)}`;
+
+  let out = `
+    <div class="panel-header">
+      <div class="panel-title">&#x1F4CA; Positions <span class="panel-cnt-badge" data-testid="text-pos-count">${state.positions.length}</span></div>
+      <div class="panel-actions">
+        <button onclick="closeAllPositions()" class="btn-close-all" data-testid="button-close-all">&#x2715; Close All</button>
+        <button onclick="loadPositions()" class="btn-icon" data-testid="button-refresh-positions">&#x21BB;</button>
+      </div>
+    </div>`;
+
+  if (state.positions.length > 0) {
+    out += `<div class="pnl-summary-bar">
+      <div class="pnl-summary-item"><span class="pnl-summary-lbl">Total</span><span id="pnl-total" class="pnl-summary-val mono" style="color:${pnlC(totalPnl)}" data-testid="text-total-pnl">${fmt(totalPnl)}</span></div>
+      <div class="pnl-summary-item"><span class="pnl-summary-lbl">Open</span><span id="pnl-open" class="pnl-summary-val sm mono" style="color:${pnlC(openPnl)}">${fmt(openPnl)}</span></div>
+      <div class="pnl-summary-item"><span class="pnl-summary-lbl">Closed</span><span id="pnl-closed" class="pnl-summary-val sm mono" style="color:${pnlC(closedPnl)}">${fmt(closedPnl)}</span></div>
+    </div>`;
+  }
+
+  out += `<div style="flex:1;overflow-y:auto;padding:2px 0">`;
+  if (state.positions.length === 0) {
+    out += `<div class="empty-state">No positions today</div>`;
+  } else {
+    if (openPos.length > 0) {
+      out += `<div class="section-label open" data-testid="section-open-positions">&#x25CF; Open Positions (${openPos.length})</div>`;
+      openPos.forEach((p, i) => {
+        const nq = getNetQty(p), pnl = getPnl(p);
+        const bq = parseInt(p.flBuyQty??p.cfBuyQty??p.buyQty??0), sq = parseInt(p.flSellQty??p.cfSellQty??p.sellQty??0);
+        const ba = parseFloat(p.buyAmt??p.cfBuyAmt??0), sa = parseFloat(p.sellAmt??p.cfSellAmt??0);
+        const avgPx = nq>0 ? (bq>0?(ba/bq).toFixed(2):'--') : (sq>0?(sa/sq).toFixed(2):'--');
+        const sym = p.trdSym??p.sym??p.tsym??'--';
+        const isLong = nq > 0;
+        const ltp = state.liveLtps[sym] || (p._ltp?parseFloat(p._ltp):0);
+        out += `<div class="pos-row" data-testid="row-open-position-${i}">
+          <div class="pos-row-accent ${isLong?'long':'short'}"></div>
+          <span class="pos-sym">${sym}<span class="pos-dir-badge ${isLong?'long':'short'}">${isLong?'LONG':'SHORT'}</span></span>
+          <span class="pos-qty">Qty: ${Math.abs(nq)}</span>
+          <span class="pos-px">@\u20B9${avgPx}<span id="ltp-pos-${i}">${ltp>0?` \u2192 ${ltp.toFixed(2)}`:''}</span></span>
+          <span id="pnl-pos-${i}" class="pos-pnl" style="color:${pnl>=0?'var(--gn)':'var(--rd)'}">${fmt(pnl)}</span>
+        </div>`;
+      });
+    }
+    if (closedPos.length > 0) {
+      out += `<div class="section-label closed" data-testid="section-closed-positions">&#x25CB; Closed Positions (${closedPos.length})</div>`;
+      closedPos.forEach((p, i) => {
+        const pnl = getPnl(p);
+        const bq = parseInt(p.flBuyQty??p.cfBuyQty??p.buyQty??0), sq = parseInt(p.flSellQty??p.cfSellQty??p.sellQty??0);
+        const ba = parseFloat(p.buyAmt??p.cfBuyAmt??0), sa = parseFloat(p.sellAmt??p.cfSellAmt??0);
+        const avgBuy = bq>0?(ba/bq).toFixed(2):'--', avgSell = sq>0?(sa/sq).toFixed(2):'--';
+        const sym = p.trdSym??p.sym??p.tsym??'--';
+        const totalQty = Math.max(bq, sq);
+        out += `<div class="pos-row" style="opacity:.65" data-testid="row-closed-position-${i}">
+          <div class="pos-row-accent closed"></div>
+          <span class="pos-sym">${sym}<span class="pos-dir-badge closed">CLOSED</span></span>
+          <span class="pos-qty">Qty: ${totalQty}</span>
+          <span class="pos-px">\u20B9${avgBuy}/${avgSell}</span>
+          <span class="pos-pnl" style="color:${pnl>=0?'var(--gn)':'var(--rd)'}">${fmt(pnl)}</span>
+        </div>`;
+      });
+    }
+  }
+  out += `</div>`;
+  posEl.innerHTML = out;
+}
+
+function renderOrders() {
+  const panel = $('#pos-ord-panel'); if (!panel) return;
+  let ordEl = panel.querySelector('#ord-panel');
+  if (!state.showOrders) { if (ordEl) ordEl.remove(); return; }
+  if (!ordEl) { ordEl = document.createElement('div'); ordEl.id = 'ord-panel'; ordEl.style.cssText = 'display:flex;flex-direction:column;overflow:hidden'; panel.appendChild(ordEl); }
+  let out = `
+    <div class="panel-header">
+      <div class="panel-title">&#x1F4CB; Orders <span class="panel-cnt-badge" data-testid="text-ord-count">${state.orders.length}</span></div>
+      <button onclick="loadOrders()" class="btn-icon" data-testid="button-refresh-orders">&#x21BB;</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:2px 0">`;
+  if (state.orders.length === 0) {
+    out += `<div class="empty-state">No orders today</div>`;
+  } else {
+    state.orders.slice(0,50).forEach((o, i) => {
+      const isBuy = o.trnsTp === 'B';
+      const st = (o.ordSt||'').toLowerCase();
+      let stCls = 'pending';
+      if (st.includes('reject')) stCls = 'rejected';
+      else if (st.includes('complete') || st.includes('traded')) stCls = 'complete';
+      else if (st.includes('open') || st.includes('trigger')) stCls = 'open';
+      const fillPx = o.flPrc || o.avgPrc, ordPx = o.prc;
+      let dispPx = 'MKT';
+      if (fillPx && parseFloat(fillPx) > 0) dispPx = parseFloat(fillPx).toFixed(2);
+      else if (ordPx && parseFloat(ordPx) > 0) dispPx = parseFloat(ordPx).toFixed(2);
+      const rawT = o.ordTm || o.exTm || o.ordGenTm || '';
+      const tm = rawT.match(/(\d{2}:\d{2}:\d{2})/);
+      const timeStr = tm ? tm[1] : '';
+      const lastCol = stCls === 'open'
+        ? `<button onclick="event.stopPropagation();cancelOrd('${o.nOrdNo}')" class="btn-cancel-ord" data-testid="button-cancel-order-${i}">&#x2715;</button>`
+        : (timeStr ? `<span class="ord-time">${timeStr}</span>` : '<span></span>');
+      out += `<div class="ord-row" data-testid="row-order-${i}">
+        <div class="ord-side-badge ${isBuy?'buy':'sell'}">${isBuy?'B':'S'}</div>
+        <span class="ord-sym">${o.trdSym}</span>
+        <span class="ord-px">${dispPx}</span>
+        <span class="ord-qty">${o.qty}</span>
+        <span class="ord-status ${stCls}">${o.ordSt}</span>
+        ${lastCol}
+      </div>`;
+    });
+  }
+  out += `</div>`;
+  ordEl.innerHTML = out;
+}
+
+function renderFooter() {
+  const el = $('#footer-desktop'); if (!el) return;
+  el.innerHTML = `
+    <span class="footer-txt">Copyright &copy; Akatsuki</span>
+    <div class="footer-sep"></div>
+    <div class="footer-links">
+      <button class="footer-link" onclick="showLegalModal('privacy')">Privacy Policy</button>
+      <button class="footer-link" onclick="showLegalModal('terms')">Terms &amp; Services</button>
+      <button class="footer-link" onclick="showLegalModal('refund')">Refund &amp; Cancellation</button>
+      <button class="footer-link" onclick="showLegalModal('contact')">Contact Us</button>
+    </div>
+    <div class="footer-sep"></div>
+    <span class="footer-txt">Crafted by <strong>Dr. Arvind Dahiya</strong> &amp; <strong>HC</strong></span>`;
+}
+
+// ─── Bottom nav + tab switching ───
+const BN_ICONS = {
+  scalper: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  orders: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M5.44 3.44A1.5 1.5 0 0 1 6.5 3H19v13H6.5a3.5 3.5 0 0 0-1.5.338V4.5c0-.398.158-.78.44-1.06ZM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3H6.5A1.5 1.5 0 0 0 5 19.5ZM21 17V2a1 1 0 0 0-1-1H6.5A3.5 3.5 0 0 0 3 4.5v15A3.5 3.5 0 0 0 6.5 23H20a1 1 0 0 0 1-1v-5Z" clip-rule="evenodd"/></svg>`,
+  positions: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M10 2a3 3 0 0 0-3 3v1H4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-3V5a3 3 0 0 0-3-3h-4Zm5 4V5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v1h6ZM9 8h6v12H9V8ZM7 8H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3V8Zm10 12V8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3Z" clip-rule="evenodd"/></svg>`,
+  user: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M9 7a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-5a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM8 14a5 5 0 0 0-5 5v2a1 1 0 1 0 2 0v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2a1 1 0 1 0 2 0v-2a5 5 0 0 0-5-5H8Z" clip-rule="evenodd"/></svg>`,
+};
+
+function renderBottomNav() {
+  const el = $('#bottom-nav'); if (!el) return;
+  const tabs = [
+    { id:'scalper',   label:'Scalper' },
+    { id:'orders',    label:'Orders' },
+    { id:'positions', label:'Positions' },
+    { id:'user',      label:'User' },
+  ];
+  el.innerHTML = tabs.map(t =>
+    `<button class="bn-tab ${state.activeTab===t.id?'active':''}" onclick="switchTab('${t.id}')">
+      ${BN_ICONS[t.id]}
+      <span class="bn-lbl">${t.label}</span>
+    </button>`
+  ).join('');
+}
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  const mobileBar = $('#mobile-bar');
+  const tabScreen = $('#tab-screen');
+  const rootEl = mobileBar?.closest('div[style*="100vh"]') || document.querySelector('[style*="100vh"]');
+  const isDesktop = window.matchMedia('(min-width:768px)').matches;
+  if (!isDesktop) {
+    if (mobileBar) mobileBar.style.display = tab === 'scalper' ? 'flex' : 'none';
+    if (tabScreen) tabScreen.style.display = tab !== 'scalper' ? 'flex' : 'none';
+    if (rootEl) rootEl.style.paddingBottom = tab === 'scalper' ? '242px' : '0';
+  }
+  renderBottomNav();
+  renderTabScreen();
+  if (tab === 'user') loadUserProfile();
+}
+
+function renderTabScreen() {
+  const el = $('#tab-screen'); if (!el) return;
+  const tab = state.activeTab;
+  if (tab === 'scalper') { el.style.display='none'; return; }
+  el.style.display = 'flex';
+  if (tab === 'positions') renderPositionsTab();
+  else if (tab === 'orders') renderOrdersTab();
+  else if (tab === 'user') renderUserTab();
+}
+
+function renderPositionsTab() {
+  const el = $('#tab-screen'); if (!el || state.activeTab !== 'positions') return;
+  const openPos = state.positions.filter(p => getNetQty(p) !== 0);
+  const closedPos = state.positions.filter(p => getNetQty(p) === 0);
+  const totalPnl = [...openPos,...closedPos].reduce((s,p) => s+getPnl(p), 0);
+  const openPnl = openPos.reduce((s,p) => s+getPnl(p), 0);
+  const closedPnl = closedPos.reduce((s,p) => s+getPnl(p), 0);
+  const fmtPnl = v => `${v>=0?'+':'-'}\u20B9${Math.abs(v).toFixed(2)}`;
+  const pnlC = v => v > 0 ? 'var(--gn)' : v < 0 ? 'var(--rd)' : 'var(--tx3)';
+  const cardCls = totalPnl > 0 ? 'pos' : totalPnl < 0 ? 'neg' : 'neu';
+
+  let posCards = '';
+  if (state.positions.length === 0) {
+    posCards = `<div class="empty-state" style="margin-top:40px">No positions today</div>`;
+  } else {
+    if (openPos.length > 0) {
+      openPos.forEach((p, i) => {
+        const nq = getNetQty(p), pnl = getPnl(p);
+        const bq = parseInt(p.flBuyQty??p.cfBuyQty??p.buyQty??0), sq = parseInt(p.flSellQty??p.cfSellQty??p.sellQty??0);
+        const ba = parseFloat(p.buyAmt??p.cfBuyAmt??0), sa = parseFloat(p.sellAmt??p.cfSellAmt??0);
+        const avgPx = nq>0 ? (bq>0?(ba/bq).toFixed(2):'--') : (sq>0?(sa/sq).toFixed(2):'--');
+        const sym = p.trdSym??p.sym??p.tsym??'--';
+        const isLong = nq > 0;
+        const ltp = state.liveLtps[sym] || (p._ltp?parseFloat(p._ltp):0);
+        posCards += `<div class="pos-card">
+          <div class="pos-card-sym">
+            <span>${sym}</span>
+            <span class="pos-dir-badge ${isLong?'long':'short'}" style="font-size:8px;padding:1px 5px">${isLong?'LONG':'SHORT'}</span>
+          </div>
+          <div class="pos-card-row">
+            <span class="pos-card-lbl">Qty</span><span class="pos-card-val">${Math.abs(nq)}</span>
+            <span class="pos-card-lbl">Avg</span><span class="pos-card-val">\u20B9${avgPx}</span>
+            <span class="pos-card-lbl">LTP</span><span class="pos-card-val" id="pt-ltp-${i}">${ltp>0?'\u20B9'+ltp.toFixed(2):'--'}</span>
+          </div>
+          <div class="pos-card-row" style="margin-top:8px">
+            <span class="pos-card-lbl">P&amp;L</span>
+            <span id="pt-pnl-${i}" class="pos-card-pnl" style="color:${pnlC(pnl)}">${fmtPnl(pnl)}</span>
+          </div>
+        </div>`;
+      });
+    }
+    if (closedPos.length > 0) {
+      posCards += `<div class="section-label closed" style="margin:4px 0 6px">&#x25CB; Closed (${closedPos.length})</div>`;
+      closedPos.forEach((p, i) => {
+        const pnl = getPnl(p);
+        const bq = parseInt(p.flBuyQty??p.cfBuyQty??p.buyQty??0), sq = parseInt(p.flSellQty??p.cfSellQty??p.sellQty??0);
+        const ba = parseFloat(p.buyAmt??p.cfBuyAmt??0), sa = parseFloat(p.sellAmt??p.cfSellAmt??0);
+        const avgBuy = bq>0?(ba/bq).toFixed(2):'--', avgSell = sq>0?(sa/sq).toFixed(2):'--';
+        const sym = p.trdSym??p.sym??p.tsym??'--';
+        posCards += `<div class="pos-card" style="opacity:.7">
+          <div class="pos-card-sym">
+            <span>${sym}</span>
+            <span class="pos-dir-badge closed" style="font-size:8px;padding:1px 5px">CLOSED</span>
+          </div>
+          <div class="pos-card-row">
+            <span class="pos-card-lbl">Buy</span><span class="pos-card-val">\u20B9${avgBuy}</span>
+            <span class="pos-card-lbl">Sell</span><span class="pos-card-val">\u20B9${avgSell}</span>
+            <span id="pt-cl-pnl-${i}" class="pos-card-pnl" style="color:${pnlC(pnl)}">${fmtPnl(pnl)}</span>
+          </div>
+        </div>`;
+      });
+    }
+  }
+
+  el.innerHTML = `
+    <div class="pos-tab-hdr">
+      <span class="pos-tab-title">Positions <span class="panel-cnt-badge" style="font-size:10px">${state.positions.length}</span></span>
+      <button onclick="loadPositions()" class="btn-icon" style="font-size:16px">&#x21BB;</button>
+    </div>
+    <div id="pt-pnl-card" class="pos-pnl-card ${cardCls}">
+      <div id="pt-pnl-amount" class="pos-pnl-amount" style="color:${pnlC(totalPnl)}">${fmtPnl(totalPnl)}</div>
+      <div class="pos-pnl-sub">Open <span style="color:${pnlC(openPnl)}">${fmtPnl(openPnl)}</span> &nbsp;&#x2022;&nbsp; Closed <span style="color:${pnlC(closedPnl)}">${fmtPnl(closedPnl)}</span></div>
+    </div>
+    <div class="pos-card-list">${posCards}</div>
+    ${state.positions.some(p => getNetQty(p)!==0) ? `
+    <div class="pos-close-all-bar">
+      <button class="pos-close-all-btn" onclick="closeAllPositions()">&#x2715; CLOSE ALL POSITIONS</button>
+    </div>` : ''}`;
+}
+
+function renderOrdersTab() {
+  const el = $('#tab-screen'); if (!el || state.activeTab !== 'orders') return;
+  const filter = state.orderFilter;
+  const filtered = state.orders.filter(o => {
+    if (filter === 'all') return true;
+    const st = (o.ordSt||'').toLowerCase();
+    if (filter === 'pending') return st.includes('open') || st.includes('trigger') || st.includes('pending');
+    if (filter === 'complete') return st.includes('complete') || st.includes('traded');
+    if (filter === 'rejected') return st.includes('reject');
+    return true;
+  });
+  const ordCards = filtered.length === 0
+    ? `<div class="empty-state" style="margin-top:40px">No orders</div>`
+    : filtered.slice(0,50).map((o,i) => {
+        const isBuy = o.trnsTp === 'B';
+        const st = (o.ordSt||'').toLowerCase();
+        let stCls = 'pending', stBg = 'var(--yw-a)', stColor = 'var(--yw)';
+        if (st.includes('reject')) { stCls='rejected'; stBg='var(--rd-a)'; stColor='var(--rd)'; }
+        else if (st.includes('complete')||st.includes('traded')) { stCls='complete'; stBg='var(--gn-a)'; stColor='var(--gn)'; }
+        else if (st.includes('open')||st.includes('trigger')) { stCls='open'; stBg='var(--bl-a)'; stColor='var(--bl)'; }
+        const fillPx = o.flPrc||o.avgPrc, ordPx = o.prc;
+        let dispPx = 'MKT';
+        if (fillPx && parseFloat(fillPx)>0) dispPx = parseFloat(fillPx).toFixed(2);
+        else if (ordPx && parseFloat(ordPx)>0) dispPx = parseFloat(ordPx).toFixed(2);
+        const rawT = o.ordTm||o.exTm||o.ordGenTm||'';
+        const tm = rawT.match(/(\d{2}:\d{2}:\d{2})/);
+        return `<div class="ord-card">
+          <div class="ord-card-side ${isBuy?'buy':'sell'}">${isBuy?'B':'S'}</div>
+          <div class="ord-card-body">
+            <div class="ord-card-sym">${o.trdSym||'--'}</div>
+            <div class="ord-card-meta">Qty ${o.qty||'--'} &bull; ${o.ordTp||'MKT'}</div>
+          </div>
+          <div class="ord-card-right">
+            <div class="ord-card-px">\u20B9${dispPx}</div>
+            <div class="ord-card-status" style="background:${stBg};color:${stColor}">${o.ordSt||'--'}</div>
+            ${stCls==='open'?`<button onclick="cancelOrd('${o.nOrdNo}')" style="font-size:10px;margin-top:3px;padding:1px 6px;border-radius:4px;background:var(--rd-a);color:var(--rd);border:none;cursor:pointer">Cancel</button>`:(tm?`<div style="font-size:9px;color:var(--tx3);margin-top:2px">${tm[1]}</div>`:'')}
+          </div>
+        </div>`;
+      }).join('');
+
+  el.innerHTML = `
+    <div class="ord-tab-hdr">
+      <span class="ord-tab-title">&#x1F4CB; Orders <span class="panel-cnt-badge" style="font-size:10px">${state.orders.length}</span></span>
+      <button onclick="loadOrders()" class="btn-icon" style="font-size:16px">&#x21BB;</button>
+    </div>
+    <div class="ord-filter-bar">
+      ${['all','pending','complete','rejected'].map(f =>
+        `<button class="ord-filter-btn ${state.orderFilter===f?'active':''}" onclick="setOrdFilter('${f}')">${f.charAt(0).toUpperCase()+f.slice(1)}</button>`
+      ).join('')}
+    </div>
+    <div class="ord-card-list">${ordCards}</div>`;
+}
+
+function setOrdFilter(f) {
+  state.orderFilter = f;
+  renderOrdersTab();
+}
+
+function renderUserTab() {
+  const el = $('#tab-screen'); if (!el || state.activeTab !== 'user') return;
+  const profile = state.userProfile;
+  const expiry = profile?.expiryDate || profile?.ExpiryDate || '';
+  const expiryStr = expiry ? expiry : 'N/A';
+  const isExpiredSoon = expiry ? (new Date(expiry) - new Date() < 7*24*60*60*1000) : false;
+  const kotakConnected = state.wsConnected;
+
+  el.innerHTML = `
+    <div class="usr-screen">
+      <div class="usr-card">
+        <div class="usr-card-title">Account</div>
+        <div class="usr-name">${state.greeting || state.authEmail.split('@')[0]}</div>
+        <div class="usr-email">${state.authEmail}</div>
+        <span class="usr-badge connected">${kotakConnected?'&#x25CF; Kotak Connected':'&#x25CB; Offline'}</span>
+      </div>
+
+      <div class="usr-card">
+        <div class="usr-card-title">Funds</div>
+        <div class="usr-funds-grid">
+          <div class="usr-fund-item">
+            <span class="usr-fund-lbl">Available</span>
+            <span class="usr-fund-val">${state.funds.available}</span>
+          </div>
+          <div class="usr-fund-item">
+            <span class="usr-fund-lbl">Used</span>
+            <span class="usr-fund-val">${state.funds.used}</span>
+          </div>
+          <div class="usr-fund-item">
+            <span class="usr-fund-lbl">Collateral</span>
+            <span class="usr-fund-val">${state.funds.collateral}</span>
+          </div>
+          <div class="usr-fund-item">
+            <span class="usr-fund-lbl">Brokerage Saved</span>
+            <span class="usr-fund-val green">\u20B9${state.brokerageSaved.toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="usr-card">
+        <div class="usr-card-title">Plan</div>
+        <div class="usr-row">
+          <span class="usr-row-lbl">Plan Expiry</span>
+          <span class="usr-row-val" style="${isExpiredSoon?'color:var(--yw)':''}">${expiryStr}</span>
+        </div>
+      </div>
+
+      <div class="usr-card">
+        <div class="usr-card-title">Preferences</div>
+        <div class="usr-row">
+          <span class="usr-row-lbl">&#x1F319; Dark Mode</span>
+          <div class="theme-toggle ${state.darkMode?'on':''}" onclick="toggleTheme()">
+            <div class="theme-toggle-knob"></div>
+          </div>
+        </div>
+        <div class="usr-row">
+          <span class="usr-row-lbl">&#x1F512; Safety Lock</span>
+          <button id="usr-safety-btn" onclick="toggleSafety()" class="safety-btn ${state.safetyLock?'locked':'live'}" style="font-size:11px;padding:4px 12px">${state.safetyLock?'&#x1F512; LOCKED':'&#x1F513; LIVE'}</button>
+        </div>
+      </div>
+
+      <div class="usr-card">
+        <div class="usr-card-title">Legal</div>
+        <div class="usr-row"><button class="footer-link" style="font-size:13px" onclick="showLegalModal('privacy')">Privacy Policy</button><span style="color:var(--tx3);font-size:14px">&#x203A;</span></div>
+        <div class="usr-row"><button class="footer-link" style="font-size:13px" onclick="showLegalModal('terms')">Terms &amp; Services</button><span style="color:var(--tx3);font-size:14px">&#x203A;</span></div>
+        <div class="usr-row"><button class="footer-link" style="font-size:13px" onclick="showLegalModal('refund')">Refund &amp; Cancellation</button><span style="color:var(--tx3);font-size:14px">&#x203A;</span></div>
+        <div class="usr-row"><button class="footer-link" style="font-size:13px" onclick="showLegalModal('contact')">Contact Us</button><span style="color:var(--tx3);font-size:14px">&#x203A;</span></div>
+      </div>
+
+      <button class="usr-logout-btn" onclick="doLogout()">&#x23FB; Logout</button>
+      <div style="height:8px"></div>
+    </div>`;
+}
+
+async function loadUserProfile() {
+  if (state.userProfile) { renderUserTab(); return; }
+  try {
+    const r = await api('/api/auth/session');
+    state.userProfile = r;
+    renderUserTab();
+  } catch {}
+}
+
+function toggleTheme() {
+  state.darkMode = !state.darkMode;
+  document.documentElement.classList.toggle('light', !state.darkMode);
+  try { localStorage.setItem('ak-theme', state.darkMode ? 'dark' : 'light'); } catch {}
+  const tog = document.querySelector('.theme-toggle');
+  if (tog) tog.className = `theme-toggle ${state.darkMode?'on':''}`;
+}
+
+function renderMobileBar() {
+  const el = $('#mobile-bar'); if (!el) return;
+  const s = state.selectedStrike;
+  const hasCe = s && s.ce_ts, hasPe = s && s.pe_ts;
+  const locked = state.safetyLock;
+  const openPos = state.positions.filter(p => getNetQty(p) !== 0);
+  const closedPos = state.positions.filter(p => getNetQty(p) === 0);
+  const totalPnl = openPos.reduce((sum,p) => sum+getPnl(p), 0) + closedPos.reduce((sum,p) => sum+getPnl(p), 0);
+  const pnlC = totalPnl > 0 ? 'var(--gn)' : totalPnl < 0 ? 'var(--rd)' : 'var(--tx3)';
+  el.innerHTML = `
+    <div class="mb-top">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="mb-strike mono" data-testid="text-selected-strike-mobile">
+          ${s ? `<span style="color:var(--yw)">&#x25C9; ${fmtStrike(s.strike)}</span>` : `<span style="font-style:italic;font-size:10px;color:var(--tx3)">No strike</span>`}
+        </div>
+        <span id="pnl-mobile" class="mb-pnl" style="color:${pnlC}" data-testid="text-mobile-pnl">P&L ${totalPnl>=0?'+':''}\u20B9${totalPnl.toFixed(0)}</span>
+      </div>
+      <button onclick="toggleSafety()" class="safety-btn ${locked?'locked':'live'}" style="font-size:10px;padding:4px 10px">${locked?'&#x1F512; LOCKED':'&#x1F513; LIVE'}</button>
+      <div class="mb-lots-group">
+        <span class="mb-lots-lbl">Lots</span>
+        <button onclick="changeLots(-1)" class="mb-lots-btn">&#x2212;</button>
+        <input type="number" value="${state.lots}" onchange="setLots(this.value)" class="mb-lots-input mono">
+        <button onclick="changeLots(1)" class="mb-lots-btn">+</button>
+      </div>
+    </div>
+    <div class="mb-btns">
+      <button data-testid="button-buy-ce-mobile" ${hasCe&&!locked?'':'disabled'} onclick="fire('B','CE')" class="mb-action-btn buy">BUY CE</button>
+      <button data-testid="button-sell-ce-mobile" ${hasCe&&!locked?'':'disabled'} onclick="fire('S','CE')" class="mb-action-btn sell">SELL CE</button>
+      <button data-testid="button-buy-pe-mobile" ${hasPe&&!locked?'':'disabled'} onclick="fire('B','PE')" class="mb-action-btn buy">BUY PE</button>
+      <button data-testid="button-sell-pe-mobile" ${hasPe&&!locked?'':'disabled'} onclick="fire('S','PE')" class="mb-action-btn sell">SELL PE</button>
+    </div>`;
+}
+
+function renderToasts() {
+  let c = $('#toast-container');
+  if (!c) { c = document.createElement('div'); c.id = 'toast-container'; document.body.appendChild(c); }
+  const icons = {success:'&#x2705;',error:'&#x274C;',info:'&#x2139;&#xFE0F;'};
+  const activeIds = new Set(state.toasts.map(t => t.id));
+  c.querySelectorAll('[data-tid]').forEach(el => { if (!activeIds.has(+el.dataset.tid)) el.remove(); });
+  state.toasts.forEach(t => {
+    if (c.querySelector(`[data-tid="${t.id}"]`)) return;
+    const div = document.createElement('div');
+    div.className = `toast ${t.type} anim-toast`;
+    div.dataset.tid = t.id;
+    div.setAttribute('data-testid', `toast-${t.type}`);
+    div.innerHTML = `<span class="toast-icon">${icons[t.type]||icons.info}</span><span class="toast-msg">${t.msg}</span>`;
+    c.appendChild(div);
+  });
+}
+
+// ─── Keyboard shortcuts ───
+document.addEventListener('keydown', e => {
+  if (state.authStep !== 'terminal') return;
+  if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.code === 'Numpad1' || (e.key === '1' && !e.ctrlKey && !e.altKey && !e.metaKey)) { e.preventDefault(); fire('B','CE'); }
+  else if (e.code === 'Numpad3' || (e.key === '3' && !e.ctrlKey && !e.altKey && !e.metaKey)) { e.preventDefault(); fire('S','CE'); }
+  else if (e.code === 'Numpad7' || (e.key === '7' && !e.ctrlKey && !e.altKey && !e.metaKey)) { e.preventDefault(); fire('B','PE'); }
+  else if (e.code === 'Numpad9' || (e.key === '9' && !e.ctrlKey && !e.altKey && !e.metaKey)) { e.preventDefault(); fire('S','PE'); }
+});
+
+// ─── Legal pages ───
+const LEGAL_CONTENT = {
+  privacy: {
+    title: 'Privacy Policy',
+    body: `
+      <p>Akatsuki (akatsuki.ninja or "We" or "Us") is strongly committed to your right to privacy and to keeping your personal information secure. To earn your trust and confidence in our commitment, we are fully disclosing our privacy practices.</p>
+      <p>We only process information for business administration and communications.</p>
+      <p>We maintain a contact list of names and email addresses of users who have signed up.</p>
+      <p>We do not share these with third parties beyond the purposes above.</p>
+      <p>If you would like to exercise your rights under applicable data protection laws (including rights such as access, rectification, erasure, restriction, portability, or objection), please contact us directly at <a href="mailto:contact@akatsuki.ninja">contact@akatsuki.ninja</a>.</p>`
+  },
+  terms: {
+    title: 'Terms & Services',
+    body: `
+      <p>By using Akatsuki (akatsuki.ninja or the "Service"), you are agreeing to be bound by the following terms and conditions ("Terms of Service"). Akatsuki ("Company") reserves the right to update and change these Terms of Service without notice. Violation of any of the terms below may result in the termination of your account.</p>
+      <h2>Account Terms</h2>
+      <ul>
+        <li>You are responsible for maintaining the security of your account and password. The Company cannot and will not be liable for any loss or damage from your failure to comply with this security obligation.</li>
+        <li>You are responsible for all content posted and activity that occurs under your account.</li>
+        <li>You may not use the Service for any illegal purpose or to violate any laws in your jurisdiction (including but not limited to copyright laws, securities regulations, or trading laws).</li>
+        <li>You must provide your legal full name, a valid email address, and any other information requested in order to complete the signup process.</li>
+        <li>Your login may only be used by one person — a single login shared by multiple people is not permitted.</li>
+        <li>You must be a human. Accounts registered by "bots" or other automated methods are not permitted.</li>
+      </ul>
+      <h2>API Usage Policy</h2>
+      <ul>
+        <li>API access is only permitted through official and documented methods provided by us.</li>
+        <li>We reserve the right to limit, suspend, or revoke API access at any time.</li>
+        <li>Abuse or excessively frequent requests to the Service via the API may result in the temporary or permanent suspension of your account's access to the API.</li>
+      </ul>
+      <h2>Payment, Upgrading &amp; Downgrading</h2>
+      <ul>
+        <li>For any upgrade or downgrade in plan level, the new rate will be charged at the next billing cycle. There will be no prorating for downgrades in between billing cycles.</li>
+        <li>Downgrading your Service may cause the loss of features or capacity of your account. The Company does not accept any liability for such loss.</li>
+        <li>All fees are exclusive of all taxes, levies, or duties imposed by taxing authorities, and you shall be responsible for payment of all such taxes, levies, or duties.</li>
+      </ul>
+      <h2>Cancellation &amp; Termination</h2>
+      <ul>
+        <li>You are solely responsible for properly canceling your account. An email or phone request to cancel your account is not considered cancellation.</li>
+        <li>Payments are nonrefundable and there are no refunds or credits for partially used periods, except in limited cases where we may, at our sole discretion, provide a refund if a request is made within 24 hours of the initial purchase.</li>
+        <li>If you cancel the Service before the end of your current paid-up period, you will not be charged again and will continue to have access through the end of your billing period.</li>
+        <li>The Company, in its sole discretion, has the right to suspend or terminate your account and refuse any and all current or future use of the Service for any reason at any time.</li>
+      </ul>
+      <h2>Modifications to the Service &amp; Prices</h2>
+      <ul>
+        <li>The Company reserves the right at any time to modify or discontinue, temporarily or permanently, any part of the Service with or without notice.</li>
+        <li>Prices of all Services are subject to change upon 30 days' notice from us.</li>
+        <li>The Company shall not be liable to you or to any third party for any modification, price change, suspension, or discontinuance of the Service.</li>
+      </ul>
+      <h2>Copyright &amp; Content Ownership</h2>
+      <ul>
+        <li>All content posted on the Service must comply with applicable copyright law.</li>
+        <li>We claim no intellectual property rights over the material you provide to the Service. All materials uploaded remain yours.</li>
+        <li>The look and feel of the Service is copyright &copy; Akatsuki. All rights reserved. You may not duplicate, copy, or reuse any portion of the HTML, CSS, JavaScript, or visual design elements without express written permission from the Company.</li>
+      </ul>
+      <h2>General Conditions</h2>
+      <ul>
+        <li>Your use of the Service is at your sole risk. The Service is provided on an "as is" and "as available" basis.</li>
+        <li>Technical support is only provided via email.</li>
+        <li>You must not modify, adapt, or hack the Service.</li>
+        <li>The Company shall not be liable for any direct, indirect, incidental, special, consequential, or exemplary damages resulting from the use or inability to use the Service.</li>
+        <li>The Company reserves the right to temporarily disable your account if your usage significantly exceeds the average usage of other Service users.</li>
+      </ul>
+      <p>Questions about the Terms of Service or Refunds should be sent to <a href="mailto:contact@akatsuki.ninja">contact@akatsuki.ninja</a>.</p>`
+  },
+  refund: {
+    title: 'Refund & Cancellation',
+    body: `
+      <p style="font-size:11px;color:var(--tx3)">Last updated: March 23, 2026</p>
+      <h2>Cancellation &amp; Termination</h2>
+      <ol style="margin:0 0 10px 18px">
+        <li style="margin-bottom:10px">You are solely responsible for properly canceling your account. An email or phone request to cancel your account is not considered cancellation. You can cancel your subscription at any time before the end of the billing period by visiting the Billing tab under your user profile.</li>
+        <li style="margin-bottom:10px"><strong>No Refunds (with limited exception).</strong> Payments are nonrefundable and there are no refunds or credits for partially used periods, except in limited cases where we may, at our sole discretion, provide a refund if a request is made within 24 hours of the initial purchase or subscription charge. Any such refund decision depends on the specific circumstances of the case and is not guaranteed. Following any cancellation (or approved refund), you will continue to have access to the service through the end of your current billing period.</li>
+        <li style="margin-bottom:10px">If you cancel the Service before the end of your current paid-up period, you will not be charged again. There will not be any prorating of unused time in the last billing cycle. You will continue to have access to the service through the end of your current billing period.</li>
+        <li style="margin-bottom:10px">The Company, in its sole discretion, has the right to suspend or terminate your account and refuse any and all current or future use of the Service for any reason at any time. Such termination will result in the deactivation or deletion of your Account and the forfeiture of all content in your account.</li>
+      </ol>
+      <p><strong>Questions or Issues?</strong><br>For any questions about refunds, cancellations, or this policy, contact us at <a href="mailto:contact@akatsuki.ninja">contact@akatsuki.ninja</a> or <a href="mailto:hc@akatsuki.ninja">hc@akatsuki.ninja</a> / <a href="mailto:ad@akatsuki.ninja">ad@akatsuki.ninja</a> for support-related inquiries.</p>`
+  },
+  contact: {
+    title: 'Contact Us',
+    body: `
+      <p>We&rsquo;re here to help. Reach out through any of the channels below and we&rsquo;ll get back to you as soon as possible.</p>
+      <h2>Email</h2>
+      <ul>
+        <li>General enquiries: <a href="mailto:contact@akatsuki.ninja">contact@akatsuki.ninja</a></li>
+        <li>Support (Dr. Arvind Dahiya): <a href="mailto:ad@akatsuki.ninja">ad@akatsuki.ninja</a></li>
+        <li>Support (HC): <a href="mailto:hc@akatsuki.ninja">hc@akatsuki.ninja</a></li>
+      </ul>
+      <h2>Social</h2>
+      <ul>
+        <li>Telegram: <a href="https://t.me/akatsukixninja" target="_blank" rel="noopener">t.me/akatsukixninja</a></li>
+        <li>Twitter / X: <a href="https://x.com/AkatsukiFnO" target="_blank" rel="noopener">x.com/AkatsukiFnO</a></li>
+      </ul>`
+  }
+};
+
+function showLegalModal(type) {
+  closeLegalModal();
+  const { title, body } = LEGAL_CONTENT[type] || { title: '', body: '' };
+  const overlay = document.createElement('div');
+  overlay.className = 'legal-overlay';
+  overlay.id = 'legal-overlay';
+  overlay.innerHTML = `
+    <div class="legal-modal">
+      <div class="legal-modal-header">
+        <span class="legal-modal-title">${title}</span>
+        <button class="legal-modal-close" onclick="closeLegalModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="legal-modal-body">${body}</div>
+      <div class="legal-modal-footer">AKATSUKI &mdash; ${title}</div>
+    </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeLegalModal(); });
+  document.body.appendChild(overlay);
+}
+function closeLegalModal() {
+  const el = document.getElementById('legal-overlay');
+  if (el) el.remove();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLegalModal(); });
+
+// ─── Clock ───
+function tickClock() {
+  const n = new Date();
+  state.clock = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0') + ':' + String(n.getSeconds()).padStart(2,'0');
+  const el = $('#clock-el');
+  if (el) el.textContent = state.clock;
+}
+tickClock();
+clockIv = setInterval(tickClock, 1000);
+
+// ─── Init: check session ───
+(async () => {
+  render(); // show login form immediately — don't wait for session check
+  try {
+    const r = await api('/api/auth/session');
+    if (r.authenticated) {
+      state.authEmail = r.email || '';
+      state.traderId = r.traderId || '';
+      state.brokerageSaved = r.brokerageSaved || 0;
+      if (r.kotakConnected) {
+        state.greeting = r.greeting || '';
+        state.authStep = 'terminal';
+        startTerminal();
+        return;
+      } else if (r.hasCredentials) {
+        state.authStep = 'totp';
+      } else {
+        state.authStep = 'credentials';
+      }
+    }
+  } catch {}
+  render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
